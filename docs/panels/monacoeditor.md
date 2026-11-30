@@ -35,9 +35,7 @@ Set `decorations` to a list of `{"start_line", "end_line", "color"}` dicts to co
 
 ```python
 editor = MonacoEditor(
-    value="a
-b
-c",
+    value="a\nb\nc",
     decorations=[{"start_line": 1, "end_line": 2, "color": "#d32f2f"}],
 )
 ```
