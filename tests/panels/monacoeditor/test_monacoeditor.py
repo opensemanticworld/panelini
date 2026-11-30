@@ -83,3 +83,15 @@ def test_monacoeditor_inline_bundle_embeds_module_text(monkeypatch):
     finally:
         monkeypatch.undo()
         importlib.reload(module)
+
+
+def test_monacoeditor_decorations_default_is_empty():
+    """No line blocks are colored unless the app asks for them."""
+    assert MonacoEditor().decorations == []
+
+
+def test_monacoeditor_retains_decorations():
+    """Test that MonacoEditor keeps a list of line blocks handed to it."""
+    blocks = [{"start_line": 1, "end_line": 2, "color": "#ff0000"}]
+    editor = MonacoEditor(decorations=blocks)
+    assert editor.decorations == blocks

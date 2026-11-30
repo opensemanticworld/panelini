@@ -132,6 +132,15 @@ class MonacoEditor(AnyWidgetComponent):
         ),
     )
     options = param.Dict(default={}, doc="Extra monaco.editor.create options, merged last.")
+    decorations = param.List(
+        default=[],
+        doc=(
+            'List of {"start_line", "end_line", "color"} dicts with 1-based, inclusive line '
+            "numbers. The editor colors the text of those lines. A user edit that touches a "
+            "block removes that block. The browser writes the remaining blocks back with line "
+            "numbers adjusted to the edit."
+        ),
+    )
 
     # Sizing modes that already hand Monaco a height to fill. Pinning a height on top of
     # these makes Panel warn and demote it to min_height, leaving an arbitrary 400px floor
