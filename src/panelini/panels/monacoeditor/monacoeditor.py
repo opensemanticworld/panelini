@@ -15,7 +15,7 @@ bundled_assets_dir = Path(__file__).parent / "js" / "dist"
 
 #: The commit whose committed ``js/dist`` bundle the import map points at. Update when the
 #: bundle is rebuilt (the pin must name a commit that already contains the new dist).
-_BUNDLE_REF = "a748bb7cbbab8798b6abe8e858e013968dbc35d6"
+_BUNDLE_REF = "8e74c822183e600dff25f1deecc4706915fe2f14"
 _BUNDLE_CDN = (
     "https://cdn.jsdelivr.net/gh/opensemanticworld/panelini"
     f"@{_BUNDLE_REF}/src/panelini/panels/monacoeditor/js/dist/monacoeditor.mjs"
