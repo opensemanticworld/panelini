@@ -29,6 +29,21 @@ A document that declares its own `$schema` bypasses `json_schema` entirely. Beca
 
 These settings are page-wide. For `schema_request` and `enable_schema_request` Monaco keeps a single value per page, so the most permissive setting among the editors wins; `schema_store` is shared per page too, but keyed, so the last editor to register a given URI wins.
 
+## Colored line decorations
+
+Set `decorations` to a list of `{"start_line", "end_line", "color"}` dicts to color the text of whole line blocks. Line numbers are 1-based and inclusive.
+
+```python
+editor = MonacoEditor(
+    value="a
+b
+c",
+    decorations=[{"start_line": 1, "end_line": 2, "color": "#d32f2f"}],
+)
+```
+
+A user edit that touches a block removes that block. The browser writes the remaining blocks back to `decorations` with line numbers adjusted to the edit, for example shifted down by one after a line is inserted above a block.
+
 ## Bundle delivery
 
 Monaco is a large bundle. By default each editor ships a tiny shim and the browser fetches the shared bundle once from a CDN. Set the `PANELINI_MONACO_BUNDLE` environment variable to override this:
