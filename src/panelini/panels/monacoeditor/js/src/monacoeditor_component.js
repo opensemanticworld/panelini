@@ -255,10 +255,80 @@ export function render({ model, el }) {
   let applying = false;
   let timer = null;
 
-  textModel.onDidChangeContent(() => {
+  // Colored line blocks. Python sets `decorations` as a list of
+  // {start_line, end_line, color} (1-based, inclusive). A user edit that touches a
+  // block removes that block; the other blocks keep their color and follow line shifts.
+  const decoStyle = document.createElement("style");
+  el.appendChild(decoStyle);
+  let decoIds = [];
+  let decoColors = [];
+  let decoRanges = [];
+  let decoFromJs = false;
+
+  const colorClass = (color) => "pl-deco-" + String(color).replace(/[^a-zA-Z0-9]/g, "");
+
+  function applyDecorations() {
+    const list = (model.get("decorations") || []).filter((d) => d && d.color);
+    const lineCount = textModel.getLineCount();
+    const rules = new Set();
+    const newDecos = list.map((d) => {
+      const start = Math.max(1, Math.min(d.start_line, lineCount));
+      const end = Math.max(start, Math.min(d.end_line, lineCount));
+      const cls = colorClass(d.color);
+      rules.add(`.monaco-editor .${cls} { color: ${d.color} !important; }`);
+      return {
+        range: new monaco.Range(start, 1, end, textModel.getLineMaxColumn(end)),
+        options: {
+          inlineClassName: cls,
+          stickiness: monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+        },
+      };
+    });
+    decoStyle.textContent = [...rules].join("\n");
+    decoIds = textModel.deltaDecorations(decoIds, newDecos);
+    decoColors = list.map((d) => d.color);
+    decoRanges = decoIds.map((id) => textModel.getDecorationRange(id));
+  }
+
+  function currentDecorations() {
+    return decoIds.map((id, i) => {
+      const r = textModel.getDecorationRange(id);
+      return { start_line: r.startLineNumber, end_line: r.endLineNumber, color: decoColors[i] };
+    });
+  }
+
+  function dropTouchedDecorations(changes) {
+    // `changes` use the coordinates before the edit, so compare with decoRanges,
+    // which hold the decoration ranges from before the edit.
+    const keepIds = [];
+    const keepColors = [];
+    const removeIds = [];
+    decoIds.forEach((id, i) => {
+      const before = decoRanges[i];
+      const touched = changes.some((c) => monaco.Range.areIntersectingOrTouching(c.range, before));
+      if (touched) {
+        removeIds.push(id);
+      } else {
+        keepIds.push(id);
+        keepColors.push(decoColors[i]);
+      }
+    });
+    if (removeIds.length) textModel.deltaDecorations(removeIds, []);
+    decoIds = keepIds;
+    decoColors = keepColors;
+    decoRanges = decoIds.map((id) => textModel.getDecorationRange(id));
+  }
+
+  applyDecorations();
+
+  textModel.onDidChangeContent((event) => {
     if (applying) return;
+    dropTouchedDecorations(event.changes);
     clearTimeout(timer);
     timer = setTimeout(() => {
+      decoFromJs = true;
+      model.set("decorations", currentDecorations());
+      decoFromJs = false;
       model.set("value", textModel.getValue());
       model.save_changes();
     }, SYNC_DEBOUNCE_MS);
@@ -270,6 +340,12 @@ export function render({ model, el }) {
     applying = true;
     textModel.setValue(next);
     applying = false;
+    // setValue replaces the whole text and removes all decorations.
+    applyDecorations();
+  });
+  model.on("change:decorations", () => {
+    if (decoFromJs) return;
+    applyDecorations();
   });
   model.on("change:json_schema", () => setSchema(uri.toString(), model.get("json_schema")));
   model.on("change:schema_store", () => setSchemaStore(uri.toString(), model.get("schema_store")));

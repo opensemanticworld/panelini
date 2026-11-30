@@ -15,7 +15,7 @@ bundled_assets_dir = Path(__file__).parent / "js" / "dist"
 
 #: The commit whose committed ``js/dist`` bundle the import map points at. Update when the
 #: bundle is rebuilt (the pin must name a commit that already contains the new dist).
-_BUNDLE_REF = "a748bb7cbbab8798b6abe8e858e013968dbc35d6"
+_BUNDLE_REF = "8e74c822183e600dff25f1deecc4706915fe2f14"
 _BUNDLE_CDN = (
     "https://cdn.jsdelivr.net/gh/opensemanticworld/panelini"
     f"@{_BUNDLE_REF}/src/panelini/panels/monacoeditor/js/dist/monacoeditor.mjs"
@@ -132,6 +132,15 @@ class MonacoEditor(AnyWidgetComponent):
         ),
     )
     options = param.Dict(default={}, doc="Extra monaco.editor.create options, merged last.")
+    decorations = param.List(
+        default=[],
+        doc=(
+            'List of {"start_line", "end_line", "color"} dicts with 1-based, inclusive line '
+            "numbers. The editor colors the text of those lines. A user edit that touches a "
+            "block removes that block. The browser writes the remaining blocks back with line "
+            "numbers adjusted to the edit."
+        ),
+    )
 
     # Sizing modes that already hand Monaco a height to fill. Pinning a height on top of
     # these makes Panel warn and demote it to min_height, leaving an arbitrary 400px floor
