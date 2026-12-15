@@ -73,6 +73,14 @@ _REQUIREMENTS = ["numpy", "pydantic"]
 # LangChain itself, which is replaced by the stand-ins in the wrapper).
 _CATEGORY_REQUIREMENTS: dict[str, list[str]] = {"ai": ["python-dotenv"]}
 
+# Upper bounds micropip applies to whatever the install resolves, passed as
+# ``constraints=`` so they pin a package only if something asks for it. panel 1.9.x
+# requires panel-material-ui>=0.10.0 with no upper bound, and panel-material-ui 0.17.0
+# needs panel>=1.10 and bokeh>=3.10. micropip takes the newest release, the transaction
+# fails as a whole, and every app dies with "No module named 'panel'". Lift this when
+# the converter moves to panel>=1.10.
+_MICROPIP_CONSTRAINTS = ["panel-material-ui<0.17"]
+
 # Self-contained wrapper: inline the example source, run it with serve/servable
 # intercepted to capture the intended renderable, then servable that. Executing into
 # the module globals keeps ``__name__ == "__main__"`` and correct class ``__module__``
@@ -424,7 +432,10 @@ def convert_panel(path: Path, category: str, wheel_name: str, panelini_sig: str 
     out_dir.mkdir(parents=True, exist_ok=True)
     b64 = base64.b64encode(path.read_text(encoding="utf-8").encode("utf-8")).decode("ascii")
     body = _WRAPPER_TEMPLATE.format(b64=b64, name=path.name, ai_stub=category == "ai")
-    sig = hashlib.sha256(f"{body}{wheel_name}{panelini_sig}".encode()).hexdigest()[:16]
+    # The constraints are part of the signature: they change the generated worker, so a
+    # cached app built without them would otherwise keep its unconstrained install.
+    sig_input = f"{body}{wheel_name}{panelini_sig}{_MICROPIP_CONSTRAINTS}"
+    sig = hashlib.sha256(sig_input.encode()).hexdigest()[:16]
     sig_marker = f"portfolio-sig: {sig}"
     wrapper = f"# {sig_marker}\n{body}"
 
@@ -472,6 +483,7 @@ def convert_panel(path: Path, category: str, wheel_name: str, panelini_sig: str 
     js = worker_js.read_text(encoding="utf-8")
     js = _pin_bokeh_from_pypi(js)
     js = _inject_local_wheel(js, wheel_name)
+    js = _add_constraints(js, _MICROPIP_CONSTRAINTS)
     worker_js.write_text(js, encoding="utf-8")
 
     print(f"  [ok] {category}/{path.stem}.html")
@@ -506,6 +518,32 @@ def _inject_local_wheel(js: str, wheel_name: str) -> str:
         raise ValueError(msg)
     entry = ", '${new URL('../../wheels/" + wheel_name + "', self.location.href).href}'"
     return js[:end] + entry + js[end:]
+
+
+def _add_constraints(js: str, constraints: list[str]) -> str:
+    """Pass ``constraints=`` to the worker's dependency-resolving micropip install.
+
+    Inserted right after the requirement list, so keyword arguments the converter may
+    add later stay valid.
+
+    Raises:
+        ValueError: if the generated worker has no recognisable install call, which means
+            the converter's output shape changed and this rewrite needs updating rather
+            than silently not applying.
+    """
+    if not constraints:
+        return js
+    marker = "micropip.install(["
+    start = js.find(marker)
+    if start == -1:
+        msg = "could not find micropip.install([...]) in the generated worker"
+        raise ValueError(msg)
+    end = js.find("])", start)
+    if end == -1:
+        msg = "unterminated micropip.install([...]) in the generated worker"
+        raise ValueError(msg)
+    pins = ", ".join(f"'{c}'" for c in constraints)
+    return js[: end + 1] + f", constraints=[{pins}]" + js[end + 1 :]
 
 
 def _pin_bokeh_from_pypi(js: str) -> str:
