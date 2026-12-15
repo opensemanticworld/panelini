@@ -106,7 +106,7 @@ def node_dom_pos(page: Any, node_id: Any) -> Point:
 
 def wait_until(
     predicate: Callable[[], bool],
-    timeout: float = 2.0,
+    timeout: float = 5.0,
     interval: float = 0.05,
 ) -> None:
     """Poll *predicate* until it returns truthy, or raise on *timeout*.

@@ -140,7 +140,7 @@
 ```
 ````
 
-````{py:function} wait_until(predicate: typing.Callable[[], bool], timeout: float = 2.0, interval: float = 0.05) -> None
+````{py:function} wait_until(predicate: typing.Callable[[], bool], timeout: float = 5.0, interval: float = 0.05) -> None
 :canonical: panelini.testing.wait_until
 
 ```{autodoc2-docstring} panelini.testing.wait_until

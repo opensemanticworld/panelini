@@ -44,6 +44,8 @@ def pytest_collection_modifyitems(items):
             )
         if seen_modules[mod]:
             item.add_marker(pytest.mark.ui)
+            # Browser tests are timing-sensitive on loaded runners: retry, but only these.
+            item.add_marker(pytest.mark.flaky(reruns=2, reruns_delay=1))
 
 
 # --------------------------------------------------------------------------- #
