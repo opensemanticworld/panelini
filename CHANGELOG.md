@@ -5,6 +5,24 @@ are not tracked here; see the git log for that history.
 
 <!-- version list -->
 
+## v1.4.0 (2026-12-15)
+
+### Chores
+
+- **monacoeditor**: Repoint the CDN bundle pin at the rebuilt dist
+  ([`1e64757`](https://github.com/opensemanticworld/panelini/commit/1e6475788c6059780ce3c6b88ef425a2e5f3b59a))
+
+### Documentation
+
+- **monacoeditor**: Fix line breaks in decorations example
+  ([`44f8865`](https://github.com/opensemanticworld/panelini/commit/44f88658ec69a6e3a8170e2dabb16a5e4d8140db))
+
+### Features
+
+- **monacoeditor**: Add colored line decorations
+  ([`ae0cd79`](https://github.com/opensemanticworld/panelini/commit/ae0cd793b779a5714841fedc6a43c5c42ffcd34f))
+
+
 ## v1.3.2 (2026-12-15)
 
 ### Bug Fixes
