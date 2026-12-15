@@ -5,6 +5,38 @@ are not tracked here; see the git log for that history.
 
 <!-- version list -->
 
+## v1.4.1 (2026-12-15)
+
+### Bug Fixes
+
+- **ai**: Fall back to azure env vars and reject unknown provider keys
+  ([`fb82a65`](https://github.com/opensemanticworld/panelini/commit/fb82a656e83d7534544c396c5a49c69cba495275))
+
+- **ai**: Serialize sqlite history writers within a process
+  ([`40df2c5`](https://github.com/opensemanticworld/panelini/commit/40df2c56432976cc2b3f2faf5c9cd265a1276eda))
+
+### Continuous Integration
+
+- Bump GitHub actions to Node 24 versions
+  ([`b0a794f`](https://github.com/opensemanticworld/panelini/commit/b0a794fb142b4564f54d93361706318aa56b99f5))
+
+- Limit macOS test matrix to Python 3.13
+  ([`d31e1b0`](https://github.com/opensemanticworld/panelini/commit/d31e1b0f2607b162a1a8dfd9792d1e54f041cf8d))
+
+### Documentation
+
+- **ai**: Add .env.example for the default provider config
+  ([`d96a223`](https://github.com/opensemanticworld/panelini/commit/d96a223bed3f9ffc7166cb1389062de0bf91c12f))
+
+### Testing
+
+- Stabilize ui tests with retries, 5s wait_until, 3 workers and timeouts
+  ([`5b37b77`](https://github.com/opensemanticworld/panelini/commit/5b37b77ba0a230efea3321cefda204f5047a83e6))
+
+- **usecases**: Keep closed-page sessions alive during the wunderbaum module
+  ([`b07e7ff`](https://github.com/opensemanticworld/panelini/commit/b07e7ff1d3dffbd9dc99f78e86ae7442db7b1645))
+
+
 ## v1.4.0 (2026-12-15)
 
 ### Chores
