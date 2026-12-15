@@ -95,6 +95,8 @@ dev = [
     "langchain-openai>=1.7",
     "python-dotenv>=1.0.0",
     "pyyaml>=6.0",
+    "pytest-rerunfailures>=14.0",
+    "pytest-timeout>=2.3",
 ]
 
 [build-system]
@@ -107,6 +109,8 @@ packages = ["src/panelini"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# Hard per-test ceiling so a hung browser/server fails fast instead of stalling CI.
+timeout = 180
 markers = [
     "ui: UI tests requiring Playwright (browser)",
     "ai: AI tests requiring langchain and related packages",
