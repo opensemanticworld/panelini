@@ -5,6 +5,14 @@ are not tracked here; see the git log for that history.
 
 <!-- version list -->
 
+## v1.3.2 (2026-12-15)
+
+### Bug Fixes
+
+- **portfolio**: Pin panel-material-ui<0.17 as a micropip constraint
+  ([`74aeb1e`](https://github.com/opensemanticworld/panelini/commit/74aeb1e59c48f639bac2837635e212f351608341))
+
+
 ## v1.3.1 (2026-11-10)
 
 ### Bug Fixes
