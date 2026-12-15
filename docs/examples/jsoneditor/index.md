@@ -33,6 +33,20 @@ The JSON editor as a plain Panel app with a live preview and a save button.
 panelini's `JsonEditor` and Panel's `JSONEditor` coexisting without a name clash.
 :::
 
+:::{grid-item-card} Dense JSON editor
+:link: jsoneditor_compact
+:link-type: doc
+:img-top: /_static/media/jsoneditor/jsoneditor_compact_feature.png
+The compact layout for side panels: inline labels, a fixed column of list actions, and width reflow.
+:::
+
+:::{grid-item-card} Dense JSON editor: all features
+:link: jsoneditor_compact_features
+:link-type: doc
+:img-top: /_static/media/jsoneditor/jsoneditor_compact_features_feature.png
+Alternative shapes (anyOf), tables, tabs, categories, grids and checkbox lists in the compact layout.
+:::
+
 ::::
 
 ```{toctree}
@@ -42,4 +56,6 @@ jsoneditor
 jsoneditor_pydantic
 jsoneditor_panel_min
 jsoneditor_both_min
+jsoneditor_compact
+jsoneditor_compact_features
 ```

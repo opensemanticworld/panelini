@@ -227,7 +227,10 @@ _EXCLUDE_STEMS = {
     "chat_sqlite_history",
     "monacoeditor_oold_min",
 }
-_EXCLUDE_CATEGORIES: set[str] = set()
+# ``oold_graph`` needs the ``oold-graph`` extra (oold, rdflib, matplotlib), which is not
+# yet set up for micropip, and ``repo_graph_json`` walks the repository tree, which does
+# not exist in the Pyodide WASM filesystem.
+_EXCLUDE_CATEGORIES: set[str] = {"oold_graph"}
 
 # Per-category accent colour (background gradient base) + short human label.
 _CATEGORY_META: dict[str, tuple[tuple[int, int, int], str]] = {

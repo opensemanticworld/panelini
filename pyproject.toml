@@ -54,6 +54,12 @@ ai-osw = [
     "pandas>=2.0.0",
     "python-dotenv>=1.0.0",
 ]
+oold-graph = [
+    "oold>=0.14",
+    "rdflib>=7.0",
+    "matplotlib>=3.7",
+    "pandas>=2.0.0",
+]
 
 [project.urls]
 Homepage = "https://opensemanticworld.github.io/panelini/"

@@ -166,3 +166,7 @@ docs/_static/portfolio/
 
 # Ai Config at root
 config.yml
+
+# JupyterLite build output and doit cache
+jupyterlite_build/
+.jupyterlite.doit.db

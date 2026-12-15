@@ -5670,7 +5670,7 @@ iR({ target: "Object", stat: !0 }, {
     return IR(e);
   }
 });
-var CR = re, nR = CR.Object.values, rR = nR, oR = rR, sR = oR, aR = /* @__PURE__ */ j(sR), Ds = `
+var CR = re, nR = CR.Object.values, rR = nR, oR = rR, sR = oR, aR = /* @__PURE__ */ j(sR), Ds = `	
 \v\f\r                　\u2028\u2029\uFEFF`, lR = Ce, dR = uI, cR = Cg, Po = Ds, rd = lR("".replace), hR = RegExp("^[" + Po + "]+"), uR = RegExp("(^|[^" + Po + "])[" + Po + "]+$"), fR = function(t) {
   return function(e) {
     var g = cR(dR(e));
@@ -6622,7 +6622,7 @@ function fM(t, e) {
 }
 function np(t, e, g) {
   var A = "DEPRECATED METHOD: " + e + `
-` + g + ` AT
+` + g + ` AT 
 `;
   return function() {
     var i = new Error("get-stack-trace"), I = i && i.stack ? i.stack.replace(/^[^\(]+?[\n$]/gm, "").replace(/^\s+at\s+/gm, "").replace(/^Object.<anonymous>\s*\(/gm, "{anonymous}()@") : "Unknown Stack Trace", C = window.console && (window.console.warn || window.console.log);
@@ -8348,7 +8348,7 @@ let GM = class xe {
   static printLocation(e, g) {
     let i = `
 
-` + (arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : `Problem value found at:
+` + (arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : `Problem value found at: 
 `) + `options = {
 `;
     for (let I = 0; I < e.length; I++) {
@@ -25507,8 +25507,16 @@ const JV = (t, e) => {
       this.$emit("network-event", { event_name: t, event_params: g });
     },
     emitNodesAndEdges() {
-      const t = this.nodesDataSet.get().map(({ title: e, ...g }) => g);
-      this.$emit("change:nodes", t), this.$emit("change:edges", this.edgesDataSet.get());
+      const t = this.network, e = this.nodesDataSet.get().map(({ title: g, ...A }) => {
+        if (t)
+          try {
+            const i = t.getPosition(A.id);
+            A.x = i.x, A.y = i.y;
+          } catch {
+          }
+        return A;
+      });
+      this.$emit("change:nodes", e), this.$emit("change:edges", this.edgesDataSet.get());
     },
     // Methods called from bridge layer
     setNodes(t) {

@@ -227,6 +227,14 @@ Bases: {py:obj}`panel.custom.AnyWidgetComponent`
 
 ````
 
+````{py:method} remove_nodes(node_ids: list[typing.Any]) -> None
+:canonical: panelini.panels.visnetwork.visnetwork.VisNetwork.remove_nodes
+
+```{autodoc2-docstring} panelini.panels.visnetwork.visnetwork.VisNetwork.remove_nodes
+```
+
+````
+
 ````{py:method} update_node_state(node_ids: list[typing.Any], state: str) -> None
 :canonical: panelini.panels.visnetwork.visnetwork.VisNetwork.update_node_state
 

@@ -14,10 +14,11 @@
 :maxdepth: 3
 
 panelini.panels.ai
-panelini.panels.tanstack
-panelini.panels.terminalmirror
 panelini.panels.jsoneditor
 panelini.panels.monacoeditor
+panelini.panels.oold_graph_tool
+panelini.panels.tanstack
+panelini.panels.terminalmirror
 panelini.panels.visnetwork
 panelini.panels.wunderbaum
 ```
