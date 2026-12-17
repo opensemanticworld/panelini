@@ -674,8 +674,10 @@ class EditingMixin:
             for nid, class_name, field_name, data in entries
         ]
         df = pd.DataFrame(
-            rows, columns=[*self._FIELD_TABLE_FIXED_COLUMNS, *columns], dtype=object
-        )  # ty: ignore[invalid-argument-type]
+            rows,
+            columns=[*self._FIELD_TABLE_FIXED_COLUMNS, *columns],  # ty: ignore[invalid-argument-type]
+            dtype=object,
+        )
         editors: dict[str, Any] = dict.fromkeys(self._FIELD_TABLE_FIXED_COLUMNS)
         editors.update({key: {"type": "input"} for key in columns})
         self._append_comparison_tables(df, editors, columns, node_ids, "field")

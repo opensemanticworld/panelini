@@ -125,8 +125,9 @@ def test_multi_node_tables_follow_the_splitter(page: Page, port):
         tool._panel.right_width = right_width  # ty: ignore[invalid-assignment]
         time.sleep(1.5)
         widths[right_width] = [
-            round(tables.nth(i).bounding_box()["width"]) for i in range(tables.count())
-        ]  # ty: ignore[not-subscriptable]
+            round(tables.nth(i).bounding_box()["width"])  # ty: ignore[not-subscriptable]
+            for i in range(tables.count())
+        ]
         assert all(w <= right_width for w in widths[right_width])  # never wider than the pane
     assert min(widths[800]) > max(widths[500]) > max(widths[350])  # grows and shrinks with the pane
 
