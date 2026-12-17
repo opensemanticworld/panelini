@@ -111,6 +111,9 @@ class VisNetwork(AnyWidgetComponent):
         self._network_event_callback = network_event_callback
         self._file_drop_callback = file_drop_callback
         self._context_menu_callback = context_menu_callback
+        # Ids the last context-menu action applies to (the selection when right-clicking inside a
+        # multi-selection, otherwise just the clicked element); read it from the callback.
+        self.context_menu_targets: list[Any] = []
         self._nodes_duplicated_callback = nodes_duplicated_callback
         self._node_created_callback = node_created_callback
         self._edge_created_callback = edge_created_callback
@@ -159,6 +162,7 @@ class VisNetwork(AnyWidgetComponent):
             element_id = event_params.get("element_id")
             action_id = event_params.get("action_id")
             if element_type and element_id and action_id:
+                self.context_menu_targets = list(event_params.get("element_ids") or [element_id])
                 self._context_menu_callback(element_type, element_id, action_id)
 
     def _handle_nodes_duplicated_event(self, event_params: dict[str, Any]) -> None:

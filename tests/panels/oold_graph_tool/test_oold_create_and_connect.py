@@ -6,6 +6,7 @@ from typing import Any
 import panel as pn
 import pytest
 
+from panelini.panels.oold_graph_tool.entity_adapter import EntityAdapter
 from panelini.panels.oold_graph_tool.oold_graph_tool import (
     OOLDGraphConfig,
     OOLDGraphDetailTool,
@@ -154,6 +155,19 @@ class TestCreateSubObject:
         eggs = next(e for e in tool.entity_list if e.name == "eggs")
         assert eggs.get_iri() in tool._visible_node_ids
 
+    def test_single_embedded_sub_object_follows_edits_of_its_parent(self):
+        part = {"id": "https://example.com/p1", "weight": 1.0}
+        box = {"id": "https://example.com/b1", "name": "Box", "type": BOX_SCHEMA["$id"], "part": part}
+        tool = _tool([box], [PART_SCHEMA, BOX_SCHEMA])
+        registered = EntityAdapter(dict(part), PART_SCHEMA, "Part", tool.schema_registry)
+        tool.entity_list.append(registered)
+        tool.entity_dict[part["id"]] = registered
+
+        tool._apply_entity_data_changes(box["id"], {**box, "part": {"id": part["id"], "weight": 3.0}})
+
+        assert registered.get("weight") == 3.0
+        assert tool.entity_dict[box["id"]].get("part") is registered.data  # one dict again
+
     def test_single_sub_object_of_a_plain_type(self):
         box = {"id": "https://example.com/b1", "name": "Box", "type": BOX_SCHEMA["$id"]}
         tool = _tool([box], [PART_SCHEMA, BOX_SCHEMA])
@@ -251,7 +265,7 @@ class TestDuplicate:
 
         assert len(tool.entity_list) == count
 
-    def test_copied_sub_objects_are_shown_in_policy_mode(self, recipe_only_cake):
+    def test_copied_sub_objects_follow_the_visibility_of_their_origin_in_policy_mode(self, recipe_only_cake):
         tool, cake = recipe_only_cake
 
         tool.on_nodes_duplicated([
@@ -259,7 +273,9 @@ class TestDuplicate:
         ])
 
         copy = next(e for e in tool.entity_list if e.name == "My cake recipe (copy)")
-        assert {i["id"] for i in copy.get("ingredients")} <= tool._visible_node_ids
+        copied = {i["id"] for i in copy.get("ingredients")}
+        assert copied <= set(tool.entity_dict)  # registered ...
+        assert not copied & tool._visible_node_ids  # ... but, like the original ingredients, not shown
 
     def test_recipe_without_ingredients(self):
         empty = _make_entity("Water", RECIPE_IRI, ingredients=[])

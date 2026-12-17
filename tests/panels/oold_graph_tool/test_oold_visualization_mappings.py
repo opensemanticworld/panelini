@@ -6,6 +6,7 @@ from enum import Enum
 import pytest
 
 from panelini.panels.oold_graph_tool.oold_graph_tool import OOLDGraphConfig, OOLDGraphDetailTool, numeric_to_color
+from panelini.panels.oold_graph_tool.utils import lighten_color
 
 VIRIDIS_LOW, VIRIDIS_HIGH = "#440154", "#fde725"
 GRAY = "#808080"
@@ -57,13 +58,17 @@ class TestNumericMappings:
         # Ages 28..41 map linearly onto sizes 10..50, x -200..200 and the viridis range
         assert (_node(tool, charlie)["size"], _node(tool, alice)["size"]) == (10, 50)
         assert (_node(tool, charlie)["x"], _node(tool, alice)["x"]) == (-200, 200)
-        assert (_node(tool, charlie)["color"], _node(tool, alice)["color"]) == (VIRIDIS_LOW, VIRIDIS_HIGH)
+        # (node colours are lightened for label legibility)
+        assert (_node(tool, charlie)["color"], _node(tool, alice)["color"]) == (
+            lighten_color(VIRIDIS_LOW),
+            lighten_color(VIRIDIS_HIGH),
+        )
         # A sized node becomes a dot (ellipses ignore size); positioned nodes are pinned
         assert _node(tool, alice)["shape"] == "dot"
         assert _node(tool, alice)["fixed"] is True
         # Bob has no age: no size, gray, free to move
         assert "size" not in _node(tool, bob)
-        assert _node(tool, bob)["color"] == GRAY
+        assert _node(tool, bob)["color"] == lighten_color(GRAY)
         assert "x" not in _node(tool, bob)
         assert _node(tool, bob)["fixed"] is False
         # The graph and the info section show the result
@@ -257,3 +262,13 @@ class TestNumericToColor:
 
     def test_constant_range_uses_the_middle(self):
         assert numeric_to_color(3, 3, 3) == numeric_to_color(5, 0, 10)
+
+
+@pytest.mark.parametrize("value", ["#12345", "#gggggg", "red"])
+def test_lighten_color_leaves_non_hex_colors_alone(value):
+    assert lighten_color(value) == value
+
+
+def test_lighten_color_mixes_with_white():
+    assert lighten_color("#000000", 0.5) == "#808080"
+    assert lighten_color("#102030", 0) == "#102030"

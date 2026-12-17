@@ -53,6 +53,63 @@ class DeletionMixin:
         elif self._get_class_for_node_id(node_id) is not None:
             self._delete_class_node(node_id)
 
+    def _initiate_delete_many(self: _tool.OOLDGraphDetailTool, node_ids: list[str]) -> None:
+        """Delete several nodes after one confirmation listing everything that changes; one undo step."""
+        nodes = {n["id"]: n for n in self._full_visjs_nodes}
+        labels: list[str] = []
+        retype_pairs: list[tuple[Any, str, str]] = []
+        clear_pairs: list[tuple[Any, str]] = []
+        steps: list[Any] = []
+        for node_id in node_ids:
+            node = nodes.get(node_id)
+            if node is None:
+                continue
+            if node.get("node_kind") == "literal":
+                steps.append(lambda nid=node_id: self._delete_literal_node(nid))
+            elif node_id in self.entity_dict:
+                refs = self._find_iri_references_to(node_id)
+                clear_pairs.extend(refs)
+                steps.append(lambda nid=node_id, refs=refs: self._delete_entity_by_iri(nid, refs))
+            elif (cls := self._get_class_for_node_id(node_id)) is not None:
+                parent_iri = self._retype_to_parent_class(cls)
+                retypes = [
+                    (entity, "type", parent_iri)
+                    for entity in self.entity_list
+                    if entity.data.get("type") == node_id and parent_iri is not None
+                ]
+                refs = self._find_iri_references_to(node_id)
+                retype_pairs.extend(retypes)
+                clear_pairs.extend(refs)
+                steps.append(
+                    lambda nid=node_id, cls=cls, retypes=retypes, refs=refs: self._execute_class_delete(
+                        nid, cls, retypes, refs
+                    )
+                )
+            else:
+                continue
+            labels.append(node.get("label", node_id))
+        if not steps:
+            return
+
+        def delete_all() -> None:
+            with self._undo_batch():
+                for step in steps:
+                    step()
+
+        self._show_delete_confirmation(
+            node_id=node_ids[0],
+            retype_pairs=retype_pairs,
+            clear_pairs=clear_pairs,
+            on_confirm=delete_all,
+            labels=labels,
+        )
+
+    def _delete_entity_by_iri(self: _tool.OOLDGraphDetailTool, node_id: str, refs: list[tuple[Any, str]]) -> None:
+        """Clear the references to an entity and remove it (used by batched deletes)."""
+        self._save_state()
+        self._clear_references(refs, node_id)
+        self._execute_entity_delete(node_id)
+
     def _delete_literal_node(self: _tool.OOLDGraphDetailTool, node_id: str) -> None:
         """Delete a literal node by setting its parent field to None."""
         parsed = self._parent_of_literal(node_id)
@@ -153,11 +210,14 @@ class DeletionMixin:
         retype_pairs: list,
         clear_pairs: list,
         on_confirm: Any,
+        labels: list[str] | None = None,
     ) -> None:
         """Show a confirmation panel listing what will change on delete."""
         node = next((n for n in self._full_visjs_nodes if n["id"] == node_id), None)
         label = node.get("label", node_id) if node else node_id
 
+        if labels:
+            label = ", ".join(labels)
         lines = [f"### Delete **{label}**\n"]
         if retype_pairs:
             lines.append("**The following will be retyped to the next higher class:**")

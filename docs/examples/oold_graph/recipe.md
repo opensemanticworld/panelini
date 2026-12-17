@@ -10,7 +10,9 @@
 
 A cooking recipe whose ingredients are sub-objects stored inside the recipe. The `ingredients` property is an array of `IngredientContent` objects (`$ref` in `items`), and a property-scoped `@context` maps their fields to RDF (`ex:HasIngredient`, `ex:HasPlannedMass`).
 
-The graph starts with the classes and the recipe. Right-click *My cake recipe* and choose *Expand: ingredients* to show the ingredients as nodes, then click one to edit its planned or actual mass. *Create: ingredients* adds a new ingredient to the recipe.
+The graph starts with the classes and the recipe. Right-click *My cake recipe* and choose *Expand: ingredients* (or *Expand: All*) to show the ingredients as nodes, then click one to edit its planned or actual mass. *Create: ingredients* adds a new ingredient to the recipe.
+
+The recipe stays the single source of truth for its ingredients: add an actual mass in the recipe's OO-LD Form and the ingredient nodes show it, edit an ingredient node and the recipe changes. When you Ctrl+drag the recipe to copy it, the copy gets its own ingredients and shows them only if the original's ingredients are expanded.
 
 ## The code
 

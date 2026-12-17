@@ -460,12 +460,17 @@ class CreationMixin:
         parent_uuid = parent_entity.get("uuid", "")
         return self._derive_new_iri_from_parts(parent_iri, parent_uuid, new_uuid)
 
-    def _reassign_and_register_subobjects(self: _tool.OOLDGraphDetailTool, entity: EntityAdapter) -> None:
+    def _reassign_and_register_subobjects(
+        self: _tool.OOLDGraphDetailTool, entity: EntityAdapter, origin_of: dict[str, str] | None = None
+    ) -> None:
         """Recursively give each sub-object a new UUID and register it as a standalone entity.
 
         Called after deep-copying a parent entity so that embedded sub-objects don't share
-        IRIs with the originals.
+        IRIs with the originals. A copy is only shown when the sub-object it was copied from is
+        visible; ``origin_of`` collects ``{copy_iri: origin_iri}``.
         """
+        if origin_of is None:
+            origin_of = {}
         for field_name, prop_info in self.introspector.get_properties(entity.schema).items():
             inner_type = self._field_inner_model_type(entity, field_name)
             val = entity.get(field_name)
@@ -483,13 +488,14 @@ class CreationMixin:
                 new_data["uuid"] = new_sub_uuid
                 new_data["id"] = self._derive_new_iri_from_parts(old_iri, old_uuid, new_sub_uuid)
                 new_sub = EntityAdapter(new_data, inner_type, inner_type_name, self.schema_registry)
-                self._reassign_and_register_subobjects(new_sub)  # nested sub-objects
+                self._reassign_and_register_subobjects(new_sub, origin_of)  # nested sub-objects
                 # Register as a standalone entity so the graph shows it
                 sub_iri = new_sub.get_iri()
                 self.entity_list.append(new_sub)
                 self.entity_dict[sub_iri] = new_sub
                 self._full_visjs_nodes.append(self._entity_node(new_sub))
-                if self._visible_node_ids is not None:
+                origin_of[sub_iri] = old_iri
+                if self._visible_node_ids is not None and old_iri in self._visible_node_ids:
                     self._visible_node_ids.add(sub_iri)
                 new_items.append(new_sub.data)
             entity.set(field_name, new_items if is_list else new_items[0])
@@ -502,6 +508,8 @@ class CreationMixin:
         so we look up the source entity by label + type.
         """
         self._save_state()  # save BEFORE mutations so undo restores the pre-copy state
+        origin_of: dict[str, str] = {}  # {copy_iri: origin_iri}, also for the copied sub-objects
+        visible_edges_before = None if self._visible_edge_keys is None else set(self._visible_edge_keys)
 
         for dup_node in duplicated_nodes:
             entity_type_name = dup_node.get("entity_type", "")
@@ -525,7 +533,8 @@ class CreationMixin:
             entity_data["initialized_from"] = parent_entity.get_iri()
             new_entity = EntityAdapter(entity_data, entity_type, entity_type_name, self.schema_registry)
             # Deep-copy sub-objects: give each a new UUID and register as standalone entity
-            self._reassign_and_register_subobjects(new_entity)
+            origin_of[new_entity.get_iri()] = parent_entity.get_iri()
+            self._reassign_and_register_subobjects(new_entity, origin_of)
 
             new_iri = new_entity.get_iri()
             self.entity_list.append(new_entity)
@@ -549,8 +558,40 @@ class CreationMixin:
             if self._visible_node_ids is not None:
                 self._visible_node_ids.add(new_iri)
 
+        # The copies show what their origins show, and nothing else
+        self._mirror_origin_visibility(origin_of)
         # replace_nodes=True removes the phantom temp node the JS side injected
-        self._full_sync_after_edit(replace_nodes=True)
+        self._full_sync_after_edit(
+            replace_nodes=True,
+            reveal_edge=lambda key: (
+                (key[2] == "InitializedFrom" and origin_of.get(key[0]) == key[1])  # the link to the origin
+                or self._origin_edge_key(key, origin_of) in (visible_edges_before or ())
+            ),
+        )
+
+    @staticmethod
+    def _origin_id(node_id: str, origin_of: dict[str, str]) -> str:
+        """The node a copied node (or one of its value nodes ``<iri>#<field>``) was copied from."""
+        if node_id in origin_of:
+            return origin_of[node_id]
+        head, sep, tail = node_id.partition("#")
+        return f"{origin_of[head]}#{tail}" if sep and head in origin_of else node_id
+
+    def _origin_edge_key(
+        self: _tool.OOLDGraphDetailTool, key: tuple[str, str, str], origin_of: dict[str, str]
+    ) -> tuple[str, str, str]:
+        """Map an edge key to the key of the edge it was copied from."""
+        return self._origin_id(key[0], origin_of), self._origin_id(key[1], origin_of), key[2]
+
+    def _mirror_origin_visibility(self: _tool.OOLDGraphDetailTool, origin_of: dict[str, str]) -> None:
+        """Show the value nodes of copies whose origin value nodes are visible."""
+        if self._visible_node_ids is None:
+            return
+        for copy_iri, origin_iri in origin_of.items():
+            prefix = f"{origin_iri}#"
+            self._visible_node_ids.update(
+                f"{copy_iri}#{nid[len(prefix) :]}" for nid in list(self._visible_node_ids) if nid.startswith(prefix)
+            )
 
     def on_edge_created(self: _tool.OOLDGraphDetailTool, edge_data: dict[str, Any]) -> None:
         """Callback when an edge is created via manipulation controls.

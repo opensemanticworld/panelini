@@ -116,7 +116,7 @@ class ContextMenuMixin:
         if not outgoing and not incoming and not creatable and not expandable_subobjs and not is_class_node:
             return {}
         d: dict[str, str] = {}
-        if outgoing or incoming:
+        if outgoing or incoming or expandable_subobjs:
             d["expand_all"] = "Expand: All"
         for label in outgoing:
             d[f"expand_{label}"] = f"Expand: {label}"
@@ -138,6 +138,11 @@ class ContextMenuMixin:
         self: _tool.OOLDGraphDetailTool, element_type: str, element_id: Any, action_id: str
     ) -> None:
         """Handle a right-click context-menu selection on a node or edge."""
+        targets = [str(t) for t in self.visnetwork_panel.context_menu_targets]
+        if len(targets) > 1 and str(element_id) in targets:  # right-clicked inside a multi-selection
+            self._on_multi_context_menu_item(element_type, targets, action_id)
+            return
+
         if element_type == "edge" and action_id.startswith("edge_"):
             self._on_edge_context_menu(str(element_id), action_id)
             return
@@ -179,6 +184,53 @@ class ContextMenuMixin:
             self._show_property_create_form(node_id, field_name)
             return
 
+        with self._undo_batch():  # "Expand: All" may do several steps
+            changed = self._expand_node(node_id, action_id)
+        if changed:
+            self.visnetwork_panel.nodes = list(self.visjs_nodes)
+            self.visnetwork_panel.edges = list(self.visjs_edges)
+
+    def _on_multi_context_menu_item(
+        self: _tool.OOLDGraphDetailTool, element_type: str, targets: list[str], action_id: str
+    ) -> None:
+        """Apply a context-menu action to every selected element it applies to, as one undo step."""
+        if element_type == "edge":
+            self._on_edge_context_menu(targets, action_id)
+            return
+
+        offered = {n["id"]: n.get("callback_name_dict", {}) for n in self.visjs_nodes}
+        applicable = [t for t in targets if action_id in offered.get(t, {})]
+        if not applicable:
+            return
+
+        if action_id == "delete":
+            self._initiate_delete_many(applicable)
+            return
+
+        with self._undo_batch():
+            if action_id == "hide":
+                self._hide_nodes(applicable)
+                return
+            if action_id.startswith("expand_subobj_"):
+                field_name = action_id[len("expand_subobj_") :]
+                for node_id in applicable:
+                    self._expand_subobject_list(node_id, field_name)
+                return
+            for node_id in applicable:
+                self._expand_node(node_id, action_id)
+        self.visnetwork_panel.nodes = list(self.visjs_nodes)
+        self.visnetwork_panel.edges = list(self.visjs_edges)
+
+    def _expand_node(self: _tool.OOLDGraphDetailTool, node_id: str, action_id: str) -> bool:  # noqa: C901
+        """Reveal the neighbours of *node_id* for an ``expand_*`` action; True when something changed.
+
+        "Expand: All" also reveals the sub-objects of list fields (as "Expand: <field>" does).
+        """
+        subobjects_expanded = False
+        if action_id == "expand_all":
+            for field_name in self._get_expandable_subobject_fields(node_id):
+                self._expand_subobject_list(node_id, field_name)
+                subobjects_expanded = True
         outgoing = self._get_expand_options_for_node(node_id)
         incoming = self._get_inverse_expand_options_for_node(node_id)
 
@@ -199,7 +251,7 @@ class ContextMenuMixin:
             added.update(outgoing.get(expand_label, []))
 
         if not added:  # everything reachable this way is visible already
-            return
+            return subobjects_expanded
 
         # Save state for undo before mutating
         self._save_state()
@@ -244,39 +296,63 @@ class ContextMenuMixin:
                 if shown := newly_shown & set(neighbors):
                     label_map.setdefault(lbl, set()).update(shown)
         self._position_nodes_near(node_id, label_map)
-
-        self.visnetwork_panel.nodes = list(self.visjs_nodes)
-        self.visnetwork_panel.edges = list(self.visjs_edges)
+        return True
 
     # ===== Edge context-menu actions =====
 
-    def _on_edge_context_menu(self: _tool.OOLDGraphDetailTool, edge_id: str, action_id: str) -> None:
-        """Handle a right-click context-menu action on an edge."""
-        frm, lbl, to = edge_id.split("|", 2)  # edge IDs are built as "<from>|<label>|<to>"
-
+    def _on_edge_context_menu(  # noqa: C901
+        self: _tool.OOLDGraphDetailTool, edge_id: str | list[str], action_id: str
+    ) -> None:
+        """Handle a right-click context-menu action on one edge or on all selected edges."""
+        edge_ids = [edge_id] if isinstance(edge_id, str) else edge_id
         self._save_state()
 
         if self._visible_edge_keys is None:
             self._visible_edge_keys = self._snapshot_visible_edge_keys()
 
-        source_to_added: dict[str, set[str]] = {}
-        if action_id == "edge_hide":
-            self._visible_edge_keys.discard((frm, to, lbl))
-        elif action_id == "edge_hide_all":
-            self._visible_edge_keys = {k for k in self._visible_edge_keys if k[2] != lbl}
-        elif action_id == "edge_expand_all":
-            source_to_added = self._expand_edge_label_for_all(lbl)
-        else:  # edge_reveal_definition
-            self._reveal_property_definition(frm, lbl)
+        offered = {e["id"]: e.get("callback_name_dict", {}) for e in self.visjs_edges}
+        done_labels: set[str] = set()  # the "..._all" actions act on a label, not on a single edge
+        sources: list[tuple[str, dict[str, set[str]]]] = []
+        hidden_ends: set[str] = set()  # endpoints of hidden edges: they must not be left floating
+        for eid in edge_ids:
+            if len(edge_ids) > 1 and action_id not in offered.get(eid, {}):
+                continue
+            frm, lbl, to = eid.split("|", 2)  # edge IDs are built as "<from>|<label>|<to>"
+            if action_id == "edge_hide":
+                self._visible_edge_keys.discard((frm, to, lbl))
+                hidden_ends.update((frm, to))
+            elif action_id == "edge_hide_all" and lbl not in done_labels:
+                hidden_ends.update(end for k in self._visible_edge_keys if k[2] == lbl for end in k[:2])
+                self._visible_edge_keys = {k for k in self._visible_edge_keys if k[2] != lbl}
+            elif action_id == "edge_expand_all" and lbl not in done_labels:
+                sources.append((lbl, self._expand_edge_label_for_all(lbl)))
+            elif action_id == "edge_reveal_definition":
+                self._reveal_property_definition(frm, lbl)
+            done_labels.add(lbl)
 
         self._apply_visibility_filter_inplace()
+        if hidden_ends:
+            self._hide_floating_nodes(hidden_ends)
 
-        if source_to_added:
+        for lbl, source_to_added in sources:
             for src_id, added_ids in source_to_added.items():
                 self._position_nodes_near(src_id, {lbl: added_ids})
 
         self.visnetwork_panel.nodes = list(self.visjs_nodes)
         self.visnetwork_panel.edges = list(self.visjs_edges)
+
+    def _hide_floating_nodes(self: _tool.OOLDGraphDetailTool, candidates: set[str]) -> None:
+        """Hide the *candidates* that have no visible edge left (hiding an edge must not leave them floating)."""
+        connected = {end for e in self.visjs_edges for end in (e.get("from"), e.get("to"))}
+        floating = {n["id"] for n in self.visjs_nodes if n["id"] in candidates and n["id"] not in connected}
+        if not floating:
+            return
+        if self._visible_node_ids is None:
+            self._visible_node_ids = {n["id"] for n in self._full_visjs_nodes}
+        self._visible_node_ids -= floating
+        literal_ids = {n["id"] for n in self._full_visjs_nodes if n.get("node_kind") == "literal"}
+        self._visible_node_ids -= {e["to"] for e in self._full_visjs_edges if e.get("from") in floating} & literal_ids
+        self._apply_visibility_filter_inplace()
 
     def _reveal_property_definition(self: _tool.OOLDGraphDetailTool, entity_iri: str, pred_label: str) -> None:
         """Reveal the field node that defines the schema property behind an edge.
@@ -377,6 +453,7 @@ class ContextMenuMixin:
             if sub_iri not in self.entity_dict:
                 # Sub-object was embedded but never registered --register it now
                 sub_adapter = adapt_entity(sub_obj, self.schema_registry)
+                sub_adapter._data = sub_obj  # one dict: the recipe's embedded value is the source of truth
                 self.entity_list.append(sub_adapter)
                 self.entity_dict[sub_iri] = sub_adapter
                 self._full_visjs_nodes.append({
@@ -389,24 +466,82 @@ class ContextMenuMixin:
             if self._visible_node_ids is not None:
                 self._visible_node_ids.add(sub_iri)
 
-        self._full_sync_after_edit(replace_nodes=True)
+        # Reveal only the edges from the parent to the expanded sub-objects; their edges to nodes that
+        # were visible already (e.g. HasSchemaType -> class) stay hidden until expanded on purpose.
+        sub_iris = {sub_iri for sub_iri, _ in hidden}
+        self._full_sync_after_edit(
+            replace_nodes=True, reveal_edge=lambda key: key[0] == entity_id and key[1] in sub_iris
+        )
+
+    # ===== Revealing edited values =====
+
+    def _reveal_edges_from(
+        self: _tool.OOLDGraphDetailTool, wanted: dict[str, set[str]], property_nodes: list[str]
+    ) -> dict[str, dict[str, set[str]]]:
+        """Reveal the outgoing edges (and their targets) of the wanted entity fields and of the property
+        nodes; returns the newly shown nodes as ``{source: {label: {node ids}}}``."""
+        assert self._visible_node_ids is not None and self._visible_edge_keys is not None  # noqa: S101
+        visible_before = set(self._visible_node_ids)
+        placed: dict[str, dict[str, set[str]]] = {}
+        for e in self._full_visjs_edges:
+            frm, to, lbl = e.get("from", ""), e.get("to", ""), e.get("label", "")
+            if frm in property_nodes:
+                pass
+            elif frm not in wanted or self._field_name_for_predicate(self.entity_dict[frm], lbl) not in wanted[frm]:
+                continue
+            if frm not in self._visible_node_ids:
+                continue
+            self._visible_edge_keys.add((frm, to, lbl))
+            self._visible_node_ids.add(to)
+            if to not in visible_before:
+                placed.setdefault(frm, {}).setdefault(lbl, set()).add(to)
+        return placed
+
+    def _reveal_changes(
+        self: _tool.OOLDGraphDetailTool, changes: list[tuple[str, str]], property_nodes: list[str]
+    ) -> None:
+        """Show what a table edit changed: the edited values of entities (``changes`` = (entity, field))
+        down to the literal nodes, and the type/default nodes of edited property definitions."""
+        if self._visible_node_ids is None and self._visible_edge_keys is None:
+            return  # everything is shown anyway
+        wanted: dict[str, set[str]] = {}
+        for iri, field_name in changes:
+            if iri not in self.entity_dict or (
+                self._visible_node_ids is not None and iri not in self._visible_node_ids
+            ):
+                continue
+            wanted.setdefault(iri, set()).add(field_name)
+            if field_name in self._get_expandable_subobject_fields(iri):
+                self._expand_subobject_list(iri, field_name)
+        if self._visible_node_ids is None:
+            self._visible_node_ids = {n["id"] for n in self._full_visjs_nodes}
+        if self._visible_edge_keys is None:
+            self._visible_edge_keys = self._snapshot_visible_edge_keys()
+
+        placed = self._reveal_edges_from(wanted, property_nodes)
+        self._apply_visibility_filter_inplace()
+        for source, label_map in placed.items():
+            self._position_nodes_near(source, label_map)
+        self.visnetwork_panel.nodes = list(self.visjs_nodes)
+        self.visnetwork_panel.edges = list(self.visjs_edges)
 
     # ===== Hide / Delete =====
 
     def _hide_node(self: _tool.OOLDGraphDetailTool, node_id: str) -> None:
         """Remove a node (and its orphaned literal children) from the visible graph."""
+        self._hide_nodes([node_id])
+
+    def _hide_nodes(self: _tool.OOLDGraphDetailTool, node_ids: list[str]) -> None:
+        """Remove nodes (and their orphaned literal children) from the visible graph in one step."""
         self._save_state()
         if self._visible_node_ids is None:
             self._visible_node_ids = {n["id"] for n in self._full_visjs_nodes}
-        # Also hide literal nodes attached to this node
-        literal_children = {
-            e["to"]
-            for e in self._full_visjs_edges
-            if e.get("from") == node_id
-            and any(n["id"] == e["to"] and n.get("node_kind") == "literal" for n in self._full_visjs_nodes)
-        }
-        self._visible_node_ids.discard(node_id)
-        self._visible_node_ids -= literal_children
+        literal_ids = {n["id"] for n in self._full_visjs_nodes if n.get("node_kind") == "literal"}
+        for node_id in node_ids:
+            # Also hide literal nodes attached to this node
+            literal_children = {e["to"] for e in self._full_visjs_edges if e.get("from") == node_id} & literal_ids
+            self._visible_node_ids.discard(node_id)
+            self._visible_node_ids -= literal_children
         self._apply_visibility_filter_inplace()
         self.visnetwork_panel.nodes = list(self.visjs_nodes)
         self.visnetwork_panel.edges = list(self.visjs_edges)

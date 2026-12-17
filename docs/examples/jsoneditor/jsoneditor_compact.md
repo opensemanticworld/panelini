@@ -10,6 +10,8 @@
 
 `JsonEditor(compact=True)` switches the form to a compact layout for side panels and other tight spaces: label and value share one line, descriptions become hover tooltips, and collapse toggles are plain chevrons. The same schema is rendered in the default style next to it for comparison. Drag the slider to see how both layouts reflow with the width.
 
+Values are committed shortly after you stop typing (not only when a field loses focus), validation messages stay visible, and the editor keeps room below the last field so description tooltips and the *select properties* list are not cut off.
+
 Lists get a fixed set of row actions in a right-hand column, so all value fields end at the same position:
 
 - **▲ ▼** move the row. They are always shown and greyed out where they do not apply (first and last row).

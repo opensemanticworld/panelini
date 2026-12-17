@@ -270,6 +270,58 @@ class TestSubObjectFields:
         assert sugar in _visible(tool)
         assert len([e for e in tool.entity_list if e.get_iri() == sugar]) == 1
 
+    def test_pydantic_ingredients_with_local_defs_ref_are_expandable(self, pydantic_recipe):
+        """``list[IngredientContent]`` is described by ``#/$defs/IngredientContent``; it must still expand."""
+        tool, cake = pydantic_recipe["tool"], pydantic_recipe["cake"].id
+        sub_iris = [sub["id"] for sub in tool.entity_dict[cake].get("ingredients")]
+        assert tool._get_expandable_subobject_fields(cake) == ["ingredients"]
+        assert "expand_subobj_ingredients" in tool._expand_dict_for_node(cake)
+        assert not set(sub_iris) & _visible(tool)
+
+        tool._on_context_menu_item("node", cake, "expand_subobj_ingredients")
+
+        assert set(sub_iris) <= _visible(tool)
+        assert {(cake, iri, "HasIngredient") for iri in sub_iris} <= _edges(tool)
+        assert tool._get_expandable_subobject_fields(cake) == []
+
+    def test_expanded_sub_objects_do_not_reveal_edges_to_already_visible_nodes(self, pydantic_recipe):
+        tool, cake = pydantic_recipe["tool"], pydantic_recipe["cake"].id
+        sub_iris = [sub["id"] for sub in tool.entity_dict[cake].get("ingredients")]
+        edges_before = _edges(tool)
+
+        tool._on_context_menu_item("node", cake, "expand_subobj_ingredients")
+
+        # only the HasIngredient edges appear; the type edges to the visible class node stay hidden...
+        assert _edges(tool) - edges_before == {(cake, iri, "HasIngredient") for iri in sub_iris}
+        # ...but can still be expanded on purpose
+        menu = tool._expand_dict_for_node(sub_iris[0])
+        assert "expand_HasSchemaType" in menu
+        assert "expand_HasRdfType" in menu
+
+
+class TestRevealNewEdges:
+    """After an edit, new edges between visible nodes are revealed unless ``reveal_edge`` rejects them."""
+
+    def _bob_now_knows_charlie(self, social):
+        tool, alice, bob, charlie = social["tool"], social["alice"]["id"], social["bob"]["id"], social["charlie"]["id"]
+        assert {bob, charlie} <= _visible(tool)
+        assert (bob, charlie, "knows") not in tool._visible_edge_keys
+        tool.entity_dict[bob].set("knows", [alice, charlie])
+        return tool, (bob, charlie, "knows")
+
+    def test_new_edges_between_visible_nodes_are_revealed_by_default(self, social):
+        tool, new_edge = self._bob_now_knows_charlie(social)
+        tool._full_sync_after_edit()
+        assert new_edge in tool._visible_edge_keys
+        assert new_edge in _edges(tool)
+
+    def test_reveal_edge_filter_keeps_rejected_edges_hidden(self, social):
+        tool, new_edge = self._bob_now_knows_charlie(social)
+        tool._full_sync_after_edit(reveal_edge=lambda key: False)
+        assert new_edge not in tool._visible_edge_keys
+        assert new_edge not in _edges(tool)
+        assert new_edge in {(e["from"], e["to"], e["label"]) for e in tool._full_visjs_edges}  # still part of the graph
+
 
 class TestDelete:
     def test_deleting_a_value_node_clears_the_property(self, physics):
@@ -342,3 +394,251 @@ class TestClassForms:
         assert "Property" in _first_text(tool)
         tool._on_context_menu_item("node", CIRCLE_IRI, "create_subclass")
         assert "Subclass" in _first_text(tool)
+
+
+class TestMultiSelection:
+    """Right-clicking inside a multi-selection applies the action to every selected element."""
+
+    @staticmethod
+    def _select(tool, *ids: str) -> None:
+        tool.visnetwork_panel.context_menu_targets = list(ids)
+
+    @staticmethod
+    def _class_chain(tool) -> None:
+        """Make Entity, Geometry and Circle visible (the tool starts at Entity)."""
+        tool._on_context_menu_item("node", ENTITY_IRI, "expand_inv_ExtendsSchema")
+        tool._on_context_menu_item("node", GEOMETRY_IRI, "expand_inv_ExtendsSchema")
+
+    @staticmethod
+    def _fields(tool, cls_iri: str) -> set[str]:
+        return {i for i in _visible(tool) if i.startswith(f"{cls_iri}#field_")}
+
+    def test_expand_runs_on_every_selected_node_as_one_undo_step(self, physics):
+        tool = physics["tool"]
+        self._class_chain(tool)
+        classes = [CIRCLE_IRI, GEOMETRY_IRI]
+        assert not any(self._fields(tool, c) for c in classes)
+        undo_steps = len(tool.undo_stack)
+
+        self._select(tool, *classes)
+        tool._on_context_menu_item("node", CIRCLE_IRI, "expand_definesProperty")
+
+        assert all(self._fields(tool, c) for c in classes)
+        assert len(tool.undo_stack) == undo_steps + 1
+        tool.undo()
+        assert not any(self._fields(tool, c) for c in classes)
+
+    def test_nodes_the_action_does_not_apply_to_are_skipped(self, physics):
+        tool = physics["tool"]
+        self._class_chain(tool)
+        tool._on_context_menu_item("node", CIRCLE_IRI, "expand_all")  # shows the instances
+        disk = physics["disk"]["id"]
+        assert disk in _visible(tool)
+        self._select(tool, CIRCLE_IRI, disk)  # an instance has no definesProperty
+
+        tool._on_context_menu_item("node", CIRCLE_IRI, "expand_definesProperty")
+
+        assert self._fields(tool, CIRCLE_IRI)
+
+    def test_a_click_outside_the_selection_only_affects_that_node(self, physics):
+        tool = physics["tool"]
+        self._class_chain(tool)
+        self._select(tool, GEOMETRY_IRI, ENTITY_IRI)
+
+        tool._on_context_menu_item("node", CIRCLE_IRI, "expand_definesProperty")
+
+        assert self._fields(tool, CIRCLE_IRI) and not self._fields(tool, GEOMETRY_IRI)
+
+    def test_hide_removes_all_selected_nodes_in_one_step(self, social):
+        tool, alice, bob = social["tool"], social["alice"]["id"], social["bob"]["id"]
+        undo_steps = len(tool.undo_stack)
+        self._select(tool, alice, bob)
+
+        tool._on_context_menu_item("node", alice, "hide")
+
+        assert not {alice, bob} & _visible(tool)
+        assert len(tool.undo_stack) == undo_steps + 1
+
+    def test_hiding_edges_applies_to_all_selected_edges(self, social):
+        tool, alice, bob = social["tool"], social["alice"]["id"], social["bob"]["id"]
+        edges = [f"{alice}|knows|{bob}", f"{bob}|knows|{alice}"]
+        assert {(alice, bob, "knows"), (bob, alice, "knows")} <= _edges(tool)
+        undo_steps = len(tool.undo_stack)
+        self._select(tool, *edges)
+
+        tool._on_context_menu_item("edge", edges[0], "edge_hide")
+
+        assert not {(alice, bob, "knows"), (bob, alice, "knows")} & _edges(tool)
+        assert len(tool.undo_stack) == undo_steps + 1
+
+    def test_delete_asks_once_and_deletes_everything_selected(self, social):
+        tool, alice, bob = social["tool"], social["alice"]["id"], social["bob"]["id"]
+        self._select(tool, alice, bob)
+
+        tool._on_context_menu_item("node", alice, "delete")
+        assert alice in tool.entity_dict and bob in tool.entity_dict  # nothing before the confirmation
+        text = _first_text(tool)
+        assert "Alice" in text and "Bob" in text
+        undo_steps = len(tool.undo_stack)
+        _confirm_delete(tool)
+
+        assert alice not in tool.entity_dict and bob not in tool.entity_dict
+        assert len(tool.undo_stack) == undo_steps + 1
+        tool.undo()
+        assert alice in tool.entity_dict and bob in tool.entity_dict
+
+    def test_stale_targets_do_not_leak_into_single_actions(self, social):
+        tool, alice, bob = social["tool"], social["alice"]["id"], social["bob"]["id"]
+        self._select(tool, bob, social["charlie"]["id"])
+
+        tool._on_context_menu_item("node", alice, "hide")
+
+        assert bob in _visible(tool) and alice not in _visible(tool)
+
+
+class TestHidingEdgesLeavesNoFloatingNodes:
+    def test_a_node_without_remaining_edges_is_hidden_too(self, social):
+        tool, alice, sports = social["tool"], social["alice"]["id"], social["sports"]["id"]
+        tool._on_context_menu_item("node", alice, "expand_all")
+        assert sports in _visible(tool)
+        for edge in [e for e in tool.visjs_edges if sports in (e["from"], e["to"])]:
+            if edge["from"] != alice and edge["to"] != alice:
+                tool._on_context_menu_item("edge", edge["id"], "edge_hide")  # other connections first
+
+        tool._on_context_menu_item("edge", f"{alice}|hobbies|{sports}", "edge_hide")
+
+        assert sports not in _visible(tool) and alice in _visible(tool)
+
+    def test_nodes_that_keep_an_edge_stay(self, social):
+        tool, alice, bob = social["tool"], social["alice"]["id"], social["bob"]["id"]
+        tool._on_context_menu_item("edge", f"{alice}|knows|{bob}", "edge_hide")
+        assert {alice, bob} <= _visible(tool)  # each still has other edges
+
+
+class TestShowChangesInGraph:
+    """The "show in Graph" checkboxes next to the apply buttons of the multi-node tables."""
+
+    @staticmethod
+    def _set_all_name(social) -> tuple[Any, str, str]:
+        tool, alice, bob = social["tool"], social["alice"]["id"], social["bob"]["id"]
+        tool._visible_node_ids = {alice, bob}
+        tool._visible_edge_keys = set()
+        tool._apply_visibility_filter_inplace()
+        tool.show_multi_node_editor([alice, bob])
+        df = tool.oold_set_all_tabulator.value.copy()
+        df.loc[0, "name"] = "Renamed"
+        tool.oold_set_all_tabulator.value = df
+        return tool, alice, bob
+
+    def test_the_changed_values_stay_hidden_when_unchecked(self, social):
+        tool, alice, bob = self._set_all_name(social)
+        assert tool.multi_node_show_checkbox.value  # "Reveal Changes" is on by default
+        tool.multi_node_show_checkbox.value = False
+
+        tool.multi_node_apply_button.clicks += 1
+
+        assert tool.entity_dict[alice].get("name") == "Renamed"
+        assert _visible(tool) == {alice, bob}
+
+    def test_checked_reveals_the_changed_values_down_to_the_literal_nodes(self, social):
+        tool, alice, bob = self._set_all_name(social)
+
+        tool.multi_node_apply_button.clicks += 1
+
+        assert {f"{alice}#name", f"{bob}#name"} <= _visible(tool)
+        assert {(alice, f"{alice}#name", "name"), (bob, f"{bob}#name", "name")} <= _edges(tool)
+        assert _visible(tool) == {alice, bob, f"{alice}#name", f"{bob}#name"}  # only the changes
+
+    def test_individual_apply_has_its_own_checkbox_and_is_one_undo_step(self, social):
+        tool, alice, bob = self._set_all_name(social)
+        df = tool.oold_comparison_tabulator.value.copy()
+        df.loc[0, "name"] = "Solo"
+        tool.oold_comparison_tabulator.value = df
+        assert tool.multi_node_individual_show_checkbox.value
+        history = len(tool.undo_stack)
+
+        tool.multi_node_individual_apply_button.clicks += 1
+
+        assert any(n.endswith("#name") for n in _visible(tool))
+        assert len(tool.undo_stack) == history + 1
+        tool.undo()
+        assert _visible(tool) == {alice, bob}
+
+
+class TestMultiSelectionEdges:
+    """Edge actions on several selected edges, and the nodes they leave floating."""
+
+    @staticmethod
+    def _select(tool, *ids: str) -> None:
+        tool.visnetwork_panel.context_menu_targets = list(ids)
+
+    def test_edges_that_do_not_offer_the_action_are_skipped(self, social):
+        tool, alice, bob = social["tool"], social["alice"]["id"], social["bob"]["id"]
+        edge = f"{alice}|knows|{bob}"
+        self._select(tool, edge, "ghost|knows|edge")
+
+        tool._on_context_menu_item("edge", edge, "edge_hide")
+
+        assert (alice, bob, "knows") not in _edges(tool)
+
+    def test_label_wide_actions_run_once_per_label(self, social):
+        tool = social["tool"]
+        knows = [e["id"] for e in tool.visjs_edges if e["label"] == "knows"]
+        assert len(knows) > 2
+        self._select(tool, *knows[:2])
+        tool._on_context_menu_item("edge", knows[0], "edge_hide_all")  # the second edge shares the label
+        assert not [e for e in tool.visjs_edges if e["label"] == "knows"]
+
+    def test_expanding_a_label_on_several_edges_reveals_it_once(self, social):
+        tool, alice, bob = social["tool"], social["alice"]["id"], social["bob"]["id"]
+        knows = [e["id"] for e in tool.visjs_edges if e["label"] == "knows"]
+        tool._on_context_menu_item("edge", f"{alice}|knows|{bob}", "edge_hide")
+        visible = [e["id"] for e in tool.visjs_edges if e["label"] == "knows"]
+        self._select(tool, *visible[:2])
+
+        tool._on_context_menu_item("edge", visible[0], "edge_expand_all")
+
+        assert sorted(e["id"] for e in tool.visjs_edges if e["label"] == "knows") == sorted(knows)
+
+    def test_reveal_definition_works_on_several_edges(self, social):
+        tool = social["tool"]
+        edges = [e for e in tool.visjs_edges if "reveal_definition" in "".join(e["callback_name_dict"])]
+        assert len(edges) > 1
+        self._select(tool, *(e["id"] for e in edges))
+
+        tool._on_context_menu_item("edge", edges[0]["id"], "edge_reveal_definition")
+
+        assert any(i.count("#field_") for i in _visible(tool))
+
+    def test_a_value_node_left_without_edge_disappears_in_show_all_mode(self, show_all):
+        tool, fx = show_all
+        alice = fx["alice"]["id"]
+        value = next(n["id"] for n in tool.visjs_nodes if n["id"].startswith(f"{alice}#"))
+        assert tool._visible_node_ids is None
+
+        tool._on_context_menu_item("edge", next(e["id"] for e in tool.visjs_edges if e["to"] == value), "edge_hide")
+
+        assert value not in _visible(tool)
+
+
+class TestMultiDelete:
+    def test_one_confirmation_for_values_entities_and_classes(self, physics):
+        tool, disk = physics["tool"], physics["disk"]["id"]
+        nodes = [f"{disk}#radius", disk, CIRCLE_IRI, f"{CIRCLE_IRI}#field_radius", "ghost"]
+        history = len(tool.undo_stack)
+
+        tool._initiate_delete_many(nodes)
+        assert disk in tool.entity_dict  # nothing before the confirmation
+        _confirm_delete(tool)
+
+        assert disk not in tool.entity_dict
+        assert "Circle" not in tool.entity_types
+        assert len(tool.undo_stack) == history + 1
+
+    def test_nothing_to_delete_shows_no_confirmation(self, physics):
+        tool = physics["tool"]
+        tool.oold_detail_col.clear()
+
+        tool._initiate_delete_many(["ghost", f"{CIRCLE_IRI}#field_radius"])
+
+        assert len(tool.oold_detail_col) == 0

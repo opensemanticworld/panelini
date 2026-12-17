@@ -269,6 +269,37 @@ def _cls_iri(cls: type) -> str | list[str] | None:
 # ---------------------------------------------------------------------------
 
 
+def _merged_properties(schema: dict, registry: dict[str, dict], _seen: set[int] | None = None) -> dict[str, dict]:
+    """Properties of *schema* including those inherited through its ``allOf`` references."""
+    seen = set() if _seen is None else _seen
+    seen.add(id(schema))
+    merged: dict[str, dict] = {}
+    for entry in schema.get("allOf", []):
+        parent = registry.get(entry.get("$ref", "")) if isinstance(entry, dict) else None
+        if parent is not None and id(parent) not in seen:
+            merged.update(_merged_properties(parent, registry, seen))
+    merged.update(schema.get("properties", {}))
+    return merged
+
+
+def _drop_inherited_properties(schema: dict, registry: dict[str, dict]) -> None:
+    """Remove properties that merely repeat an inherited definition.
+
+    ``export_schema()`` of a pydantic class lists *all* fields, inherited ones included. Hand-written
+    OO-LD schemas only list what a class defines itself and inherit the rest via ``allOf``; once the
+    ``allOf`` references are added, pydantic schemas are brought into that shape. Properties the
+    class overrides (a different definition, e.g. another default) are kept.
+    """
+    inherited: dict[str, dict] = {}
+    for entry in schema.get("allOf", []):
+        parent = registry.get(entry.get("$ref", "")) if isinstance(entry, dict) else None
+        if parent is not None:
+            inherited.update(_merged_properties(parent, registry))
+    properties = schema.get("properties", {})
+    for name in [n for n, definition in properties.items() if inherited.get(n) == definition]:
+        del properties[name]
+
+
 def register_pydantic_hierarchy(cls: type, registry: dict[str, dict]) -> None:  # noqa: C901
     """Walk *cls.__mro__* and ``export_schema()`` every LinkedBaseModel
     ancestor, adding each to *registry* under both its class name and its
@@ -320,3 +351,4 @@ def register_pydantic_hierarchy(cls: type, registry: dict[str, dict]) -> None:  
                 all_of.append({"$ref": ref})
         if all_of and "allOf" not in schema:
             schema["allOf"] = all_of
+            _drop_inherited_properties(schema, registry)

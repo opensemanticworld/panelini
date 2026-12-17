@@ -108,13 +108,13 @@ class TestHasTypeEdges:
 
 
 # =====================================================================
-# 5. Field nodes (pydantic includes inherited fields per class)
+# 5. Field nodes (only what a class defines itself; inherited fields get no node)
 # =====================================================================
 
 
 class TestFieldNodes:
     def test_field_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "field")) == 18
+        assert len(nodes_by_kind(tool, "field")) == 10
 
     def test_entity_own_fields(self, tool):
         expected = {
@@ -127,24 +127,29 @@ class TestFieldNodes:
         actual = {n["id"] for n in nodes_by_kind(tool, "field") if n["id"].startswith(ENTITY_NID)}
         assert expected == actual
 
-    def test_recipy_fields_include_inherited(self, tool):
+    def test_recipy_fields_are_its_own_only(self, tool):
+        """uuid, name, id, ... are inherited from Entity, like with the JSON schemas."""
         recipy_fields = {n["id"] for n in nodes_by_kind(tool, "field") if n["id"].startswith(RECIPY_NID)}
-        assert f"{RECIPY_NID}#field_ingredients" in recipy_fields
-        assert f"{RECIPY_NID}#field_type" in recipy_fields
-        assert f"{RECIPY_NID}#field_uuid" in recipy_fields
-        assert f"{RECIPY_NID}#field_name" in recipy_fields
-        assert f"{RECIPY_NID}#field_id" in recipy_fields
-        assert f"{RECIPY_NID}#field_initialized_from" in recipy_fields
+        assert recipy_fields == {f"{RECIPY_NID}#field_ingredients", f"{RECIPY_NID}#field_type"}
 
-    def test_ingredient_fields_include_inherited(self, tool):
+    def test_ingredient_fields_are_its_own_only(self, tool):
         ing_fields = {n["id"] for n in nodes_by_kind(tool, "field") if n["id"].startswith(INGREDIENT_NID)}
-        assert f"{INGREDIENT_NID}#field_planned_mass_grams" in ing_fields
-        assert f"{INGREDIENT_NID}#field_actual_mass_grams" in ing_fields
-        assert f"{INGREDIENT_NID}#field_type" in ing_fields
-        assert f"{INGREDIENT_NID}#field_uuid" in ing_fields
+        assert ing_fields == {
+            f"{INGREDIENT_NID}#field_planned_mass_grams",
+            f"{INGREDIENT_NID}#field_actual_mass_grams",
+            f"{INGREDIENT_NID}#field_type",
+        }
 
     def test_defines_property_count(self, tool):
-        assert len(edges_by_label(tool, "definesProperty")) == 18
+        assert len(edges_by_label(tool, "definesProperty")) == 10
+
+    def test_same_fields_per_class_as_the_json_version(self, tool):
+        from examples.panels.oold_graph.recipy_json import config as json_config
+
+        def fields_by_class(t):
+            return {(n["id"].split("#field_")[0].rsplit("/", 1)[-1], n["label"]) for n in nodes_by_kind(t, "field")}
+
+        assert fields_by_class(tool) == fields_by_class(OOLDGraphDetailTool(config=json_config))
 
 
 # =====================================================================
@@ -154,16 +159,17 @@ class TestFieldNodes:
 
 class TestTypeNodes:
     def test_type_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "type")) == 18
+        assert len(nodes_by_kind(tool, "type")) == 9
 
     def test_planned_mass_type(self, tool):
         n = node_by_id(tool, f"{INGREDIENT_NID}#field_planned_mass_grams#type")
         assert n is not None
         assert n["label"] == "number"
 
-    def test_ingredients_type(self, tool):
-        n = node_by_id(tool, f"{RECIPY_NID}#field_ingredients#type")
-        assert n is not None
+    def test_ingredients_field_ranges_over_the_ingredient_class(self, tool):
+        """``list[IngredientContent]`` (``#/$defs/...``) resolves to the class, so there is no type node."""
+        assert node_by_id(tool, f"{RECIPY_NID}#field_ingredients#type") is None
+        assert (f"{RECIPY_NID}#field_ingredients", INGREDIENT_NID, "HasRange") in edge_triples(tool)
 
 
 # =====================================================================
@@ -173,7 +179,7 @@ class TestTypeNodes:
 
 class TestDefaultNodes:
     def test_default_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "default")) == 12
+        assert len(nodes_by_kind(tool, "default")) == 8
 
     def test_ingredients_default_empty_list(self, tool):
         n = node_by_id(tool, f"{RECIPY_NID}#field_ingredients#default")
@@ -193,7 +199,7 @@ class TestDefaultNodes:
 
 class TestDescriptionNodes:
     def test_description_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "description")) == 12
+        assert len(nodes_by_kind(tool, "description")) == 6
 
     def test_ingredients_description(self, tool):
         n = node_by_id(tool, f"{RECIPY_NID}#field_ingredients#description")
@@ -233,12 +239,12 @@ class TestEmbeddedSubObjects:
         assert isinstance(ingredients, list)
         assert len(ingredients) == 3
 
-    def test_expandable_subobject_fields_empty(self, tool):
+    def test_ingredients_are_expandable_subobject_field(self, tool):
         """Ingredients are embedded but not individually tracked as entities,
-        so they do not appear as expandable subobject fields."""
+        so they are offered as an expandable subobject field."""
         cake_iri = tool.entity_list[0].get_iri()
         fields = tool._get_expandable_subobject_fields(cake_iri)
-        assert fields == []
+        assert fields == ["ingredients"]
 
 
 # =====================================================================
@@ -274,7 +280,7 @@ class TestExpansionPolicy:
 
 class TestTotalCounts:
     def test_total_node_count(self, tool):
-        assert len(tool._full_visjs_nodes) == 66
+        assert len(tool._full_visjs_nodes) == 39
 
     def test_total_edge_count(self, tool):
-        assert len(tool._full_visjs_edges) == 66
+        assert len(tool._full_visjs_edges) == 40

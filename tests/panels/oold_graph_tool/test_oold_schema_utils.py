@@ -145,6 +145,18 @@ class TestInheritance:
     def test_self_reference_does_not_resolve(self, introspector):
         assert introspector.resolve_ref("#") is None
 
+    def test_local_defs_reference_resolves_via_the_registry_name(self):
+        """Pydantic emits ``#/$defs/<Name>`` for nested models; the registry also holds them by name."""
+        ingredient = {"$id": INGREDIENT_IRI, "title": "Ingredient", "type": "object"}
+        introspector = OOLDSchemaIntrospector({"Ingredient": ingredient, INGREDIENT_IRI: ingredient})
+        info = introspector.get_properties({
+            "properties": {"items": {"type": "array", "items": {"$ref": "#/$defs/Ingredient"}}}
+        })["items"]
+        assert info.ref == "#/$defs/Ingredient"
+        assert introspector.resolve_ref("#/$defs/Ingredient") is ingredient
+        assert introspector.is_object_ref(info) is True
+        assert introspector.resolve_ref("#/$defs/Missing") is None
+
 
 # ---------------------------------------------------------------------------
 # Context analysis (IRI fields, predicate -> field name)

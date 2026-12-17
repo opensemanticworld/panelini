@@ -5,9 +5,12 @@ The tool's features live in mixins next to this module (``_graph``, ``_context_m
 state, the panel layout and undo/redo.
 """
 
+import contextlib
+import copy
 import json
 import math
 import uuid
+from collections.abc import Iterator
 from typing import Any, Optional
 
 import panel as pn
@@ -40,9 +43,12 @@ from panelini.panels.oold_graph_tool.oold_schema_utils import (
     OOLDSchemaIntrospector,
 )
 from panelini.panels.oold_graph_tool.utils import (
+    _DEFAULT_VIS_OPTIONS,
     _OOLD_META_STORE,
     _cls_node_id,
+    lighten_color,
     numeric_to_color,
+    plain_copy,
 )
 from panelini.panels.visnetwork import GraphDetailTool, VisNetwork
 
@@ -160,18 +166,21 @@ class OOLDGraphDetailTool(
         self.type_colors = type_colors if type_colors is not None else {}
         self._color_index = 0  # For generating distinct colors
         self._predefined_colors = [
-            "#4A90E2",  # Blue
-            "#50C878",  # Emerald green
-            "#FF6B6B",  # Coral red
-            "#9B59B6",  # Purple
-            "#F39C12",  # Orange
-            "#1ABC9C",  # Turquoise
-            "#E74C3C",  # Red
-            "#3498DB",  # Light blue
-            "#2ECC71",  # Green
-            "#E67E22",  # Dark orange
-            "#95A5A6",  # Gray
-            "#34495E",  # Dark blue-gray
+            lighten_color(c)
+            for c in [
+                "#4A90E2",  # Blue
+                "#50C878",  # Emerald green
+                "#FF6B6B",  # Coral red
+                "#9B59B6",  # Purple
+                "#F39C12",  # Orange
+                "#1ABC9C",  # Turquoise
+                "#E74C3C",  # Red
+                "#3498DB",  # Light blue
+                "#2ECC71",  # Green
+                "#E67E22",  # Dark orange
+                "#95A5A6",  # Gray
+                "#34495E",  # Dark blue-gray
+            ]
         ]
 
         # Store entity_types as dict[str, dict] (schema dicts)
@@ -241,6 +250,10 @@ class OOLDGraphDetailTool(
         self._pending_node_positions: dict[Any, dict] = {}  # placed-but-unsaved nodes -> position
         self.oold_comparison_tabulator: Optional[pn.widgets.Tabulator] = None
         self.oold_set_all_tabulator: Optional[pn.widgets.Tabulator] = None
+        self._show_in_graph = {"individual": True, "all": True}  # "Reveal Changes" checkboxes
+        self._batch_depth = 0  # > 0 while inside _undo_batch()
+        self._batch_saved = False
+        self._multi_kind = "entity"  # what the multi-node tables show: "entity" or "field" definitions
 
         # Create OO-LD tab columns BEFORE super().__init__ (which calls build_panel)
         self.oold_detail_col = pn.Column(sizing_mode="stretch_both")
@@ -351,6 +364,7 @@ class OOLDGraphDetailTool(
         self.visnetwork_panel = VisNetwork(
             nodes=self.nodes,
             edges=self.edges,
+            options=copy.deepcopy(_DEFAULT_VIS_OPTIONS),
             network_event_callback=self.network_event_callback,
             nodes_duplicated_callback=self.on_nodes_duplicated,
             node_created_callback=self._on_node_created,
@@ -409,16 +423,38 @@ class OOLDGraphDetailTool(
 
     # ===== Undo/Redo Functionality =====
 
+    @contextlib.contextmanager
+    def _undo_batch(self) -> Iterator[None]:
+        """Make all ``_save_state`` calls inside the block a single undo step."""
+        if not self._batch_depth:
+            self._batch_saved = False
+        self._batch_depth += 1
+        try:
+            yield
+        finally:
+            self._batch_depth -= 1
+
     def _save_state(self) -> None:
-        """Push the current state onto the undo stack and clear the redo stack."""
+        """Push the current state onto the undo stack and clear the redo stack.
+
+        Inside ``_undo_batch`` only the first call pushes, so a batch is one undo step.
+        """
+        if self._batch_depth:
+            if self._batch_saved:
+                return
+            self._batch_saved = True
         self.undo_stack.append(self._current_state_snapshot())
         if len(self.undo_stack) > self.max_history:
             self.undo_stack.pop(0)
         self.redo_stack.clear()
 
     def _current_state_snapshot(self) -> dict:
-        """Return a snapshot of entities, visibility and visualization mappings."""
+        """Return a snapshot of entities, schemas, visibility and visualization mappings."""
+        # One call keeps the registry and the entity types pointing at the same schema dicts
+        schema_registry, entity_types = plain_copy((self.schema_registry, self.entity_types))
         return {
+            "schema_registry": schema_registry,
+            "entity_types": entity_types,
             "entities": [e.deep_copy() for e in self.entity_list],
             "visible_node_ids": (set(self._visible_node_ids) if self._visible_node_ids is not None else None),
             "visible_edge_keys": (set(self._visible_edge_keys) if self._visible_edge_keys is not None else None),
@@ -431,10 +467,29 @@ class OOLDGraphDetailTool(
         raw_ek = state["visible_edge_keys"]
         self._visible_edge_keys = set(raw_ek) if raw_ek is not None else None
         self.property_mappings = dict(state["property_mappings"])
+        self._restore_schemas(state)
         self.entity_list = [e.deep_copy() for e in state["entities"]]
+        self._bind_entities_to_schemas()
         self.entity_dict = {e.get_iri(): e for e in self.entity_list}
+        self._link_embedded_subobjects()
         self._rebuild_visualization()
         self._populate_viz_config_tab()  # dropdowns + info follow the restored mappings
+        self._refresh_multi_field_editor()
+
+    def _restore_schemas(self, state: dict) -> None:
+        """Put the snapshotted schemas back. The dicts are updated in place: entities and the
+        introspector hold references to the registry."""
+        self.schema_registry.clear()
+        self.schema_registry.update(state["schema_registry"])
+        self.entity_types.clear()
+        self.entity_types.update(state["entity_types"])
+        self.introspector = OOLDSchemaIntrospector(self.schema_registry)
+
+    def _bind_entities_to_schemas(self) -> None:
+        """Point every entity at the (restored) schema dict of its class."""
+        by_class_id = {_cls_node_id(schema): schema for schema in self.schema_registry.values()}
+        for entity in self.entity_list:
+            entity._schema = by_class_id.get(_cls_node_id(entity.schema), entity.schema)
 
     def _entity_node(self, entity: "EntityAdapter") -> dict[str, Any]:
         """Default vis.js node for an entity (colored by type; entity_type is used for duplication)."""

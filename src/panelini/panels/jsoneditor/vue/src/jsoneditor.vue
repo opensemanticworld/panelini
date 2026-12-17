@@ -445,6 +445,9 @@ export default {
     setValue(val) {
       console.debug("setValue: ", val);
       if (this.editor) {
+        // The value we just committed echoes back here; re-applying it would rewrite the
+        // input the user is still typing into (dropping characters such as a trailing ".").
+        if (JSON.stringify(this.editor.getValue()) === JSON.stringify(val)) return;
         this.editor.setValue(val);
       } else {
         console.warn("Editor not initialized yet, skipping data update")
@@ -535,6 +538,19 @@ export default {
     console.debug("Editor: ", this.editor)
 
     this.init();
+
+    // json-editor only validates and commits text/number inputs on the native `change` event,
+    // i.e. on blur. Validation messages that vanish at that moment shift the layout while the
+    // pointer is pressed on a button below ("Apply"), so the click is lost, and the button
+    // can see a stale value. Commit shortly after the user stops typing instead.
+    let commitTimer = null;
+    this.$el.addEventListener('input', (event) => {
+      const target = event.target;
+      if (!event.isTrusted || !target || !target.matches) return;
+      if (!target.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])')) return;
+      clearTimeout(commitTimer);
+      commitTimer = setTimeout(() => target.dispatchEvent(new Event('change', { bubbles: true })), 150);
+    });
 
   },
 

@@ -1211,11 +1211,12 @@ class TestEdgeContextMenu:
     def test_edge_expand_all_reveals_hidden_edges(self, json_social_network):
         tool = json_social_network["tool"]
         knows_edges_before = [e for e in tool.visjs_edges if e["label"] == "knows"]
+        visible = set(tool._visible_node_ids or {n["id"] for n in tool._full_visjs_nodes})
         # Hide all knows edges first
         tool._on_edge_context_menu(knows_edges_before[0]["id"], "edge_hide_all")
         assert len([e for e in tool.visjs_edges if e["label"] == "knows"]) == 0
         # Now reveal one knows edge so we can use its context menu to expand all
-        visible = tool._visible_node_ids or {n["id"] for n in tool._full_visjs_nodes}
+        tool._visible_node_ids = set(visible)  # nodes left without any edge were hidden meanwhile
         full_knows = [
             e
             for e in tool._full_visjs_edges

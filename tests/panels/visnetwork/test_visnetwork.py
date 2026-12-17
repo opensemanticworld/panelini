@@ -112,3 +112,18 @@ def test_clear_empties_the_graph():
     network = _network()
     network.clear()
     assert (network.nodes, network.edges) == ([], [])
+
+
+def test_context_menu_event_reports_the_selection_it_applies_to():
+    calls = []
+    network = VisNetwork(context_menu_callback=lambda *args: calls.append((*args, list(network.context_menu_targets))))
+
+    network._handle_context_menu_event({"element_type": "node", "element_id": "a", "action_id": "hide"})
+    network._handle_context_menu_event({
+        "element_type": "node",
+        "element_id": "a",
+        "element_ids": ["a", "b"],
+        "action_id": "hide",
+    })
+
+    assert calls == [("node", "a", "hide", ["a"]), ("node", "a", "hide", ["a", "b"])]

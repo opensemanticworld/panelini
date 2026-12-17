@@ -10,6 +10,7 @@ import panel as pn
 # Imported as a module: the class does not exist yet while oold_graph_tool.py imports this mixin.
 import panelini.panels.oold_graph_tool.oold_graph_tool as _tool
 from panelini.panels.oold_graph_tool.utils import (
+    lighten_color,
     numeric_to_color,
 )
 
@@ -268,7 +269,7 @@ class VisualMappingsMixin:
         if self._property_types.get(prop_name) == "numeric":
             values = self._numeric_values(prop_name)
             min_val, max_val = min(values, default=0), max(values, default=0)
-            return lambda value: numeric_to_color(value, min_val, max_val, colormap_name="viridis")
+            return lambda value: lighten_color(numeric_to_color(value, min_val, max_val, colormap_name="viridis"))
 
         value_to_color = self._assign_categories(prop_name, self._predefined_colors)
         default_color = self._get_color_for_type("Entity")

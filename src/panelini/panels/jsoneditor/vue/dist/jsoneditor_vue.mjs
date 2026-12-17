@@ -15,13 +15,13 @@ const ce = {}, ui = [], un = () => {
 (l.charCodeAt(2) > 122 || l.charCodeAt(2) < 97), ha = (l) => l.startsWith("onUpdate:"), Se = Object.assign, da = (l, u) => {
   const f = l.indexOf(u);
   f > -1 && l.splice(f, 1);
-}, Xp = Object.prototype.hasOwnProperty, Zt = (l, u) => Xp.call(l, u), Dt = Array.isArray, hi = (l) => Oo(l) === "[object Map]", Oc = (l) => Oo(l) === "[object Set]", Ht = (l) => typeof l == "function", me = (l) => typeof l == "string", Jn = (l) => typeof l == "symbol", de = (l) => l !== null && typeof l == "object", Cc = (l) => (de(l) || Ht(l)) && Ht(l.then) && Ht(l.catch), Ec = Object.prototype.toString, Oo = (l) => Ec.call(l), tf = (l) => Oo(l).slice(8, -1), Sc = (l) => Oo(l) === "[object Object]", pa = (l) => me(l) && l !== "NaN" && l[0] !== "-" && "" + parseInt(l, 10) === l, Li = /* @__PURE__ */ ua(
+}, Xp = Object.prototype.hasOwnProperty, Zt = (l, u) => Xp.call(l, u), Dt = Array.isArray, hi = (l) => Oo(l) === "[object Map]", Oc = (l) => Oo(l) === "[object Set]", Ht = (l) => typeof l == "function", me = (l) => typeof l == "string", Wn = (l) => typeof l == "symbol", de = (l) => l !== null && typeof l == "object", Cc = (l) => (de(l) || Ht(l)) && Ht(l.then) && Ht(l.catch), Ec = Object.prototype.toString, Oo = (l) => Ec.call(l), tf = (l) => Oo(l).slice(8, -1), Sc = (l) => Oo(l) === "[object Object]", pa = (l) => me(l) && l !== "NaN" && l[0] !== "-" && "" + parseInt(l, 10) === l, Li = /* @__PURE__ */ ua(
   // the leading comma is intentional so empty string "" is also included
   ",key,ref,ref_for,ref_key,onVnodeBeforeMount,onVnodeMounted,onVnodeBeforeUpdate,onVnodeUpdated,onVnodeBeforeUnmount,onVnodeUnmounted"
 ), Co = (l) => {
   const u = /* @__PURE__ */ Object.create(null);
   return (f) => u[f] || (u[f] = l(f));
-}, ef = /-(\w)/g, Wn = Co(
+}, ef = /-(\w)/g, Jn = Co(
   (l) => l.replace(ef, (u, f) => f ? f.toUpperCase() : "")
 ), nf = /\B([A-Z])/g, wr = Co(
   (l) => l.replace(nf, "-$1").toLowerCase()
@@ -91,12 +91,12 @@ const Ac = (l) => !!(l && l.__v_isRef === !0), Rc = (l) => me(l) ? l : l == null
   )
 } : Oc(u) ? {
   [`Set(${u.size})`]: [...u.values()].map((f) => qs(f))
-} : Jn(u) ? qs(u) : de(u) && !Dt(u) && !Sc(u) ? String(u) : u, qs = (l, u = "") => {
+} : Wn(u) ? qs(u) : de(u) && !Dt(u) && !Sc(u) ? String(u) : u, qs = (l, u = "") => {
   var f;
   return (
     // Symbol.description in es2019+ so we need to cast here to pass
     // the lib: es2016 check
-    Jn(l) ? `Symbol(${(f = l.description) != null ? f : u})` : l
+    Wn(l) ? `Symbol(${(f = l.description) != null ? f : u})` : l
   );
 };
 /**
@@ -209,12 +209,12 @@ class Bc {
     if (!(this.flags & 1))
       return this.fn();
     this.flags |= 2, Xl(this), Dc(this);
-    const u = le, f = Je;
-    le = this, Je = !0;
+    const u = le, f = We;
+    le = this, We = !0;
     try {
       return this.fn();
     } finally {
-      Mc(this), le = u, Je = f, this.flags &= -3;
+      Mc(this), le = u, We = f, this.flags &= -3;
     }
   }
   stop() {
@@ -301,8 +301,8 @@ function Vc(l) {
     l.flags &= -3;
     return;
   }
-  const f = le, g = Je;
-  le = l, Je = !0;
+  const f = le, g = We;
+  le = l, We = !0;
   try {
     Dc(l);
     const w = l.fn(l._value);
@@ -310,7 +310,7 @@ function Vc(l) {
   } catch (w) {
     throw u.version++, w;
   } finally {
-    le = f, Je = g, Mc(l), l.flags &= -3;
+    le = f, We = g, Mc(l), l.flags &= -3;
   }
 }
 function va(l, u = !1) {
@@ -326,14 +326,14 @@ function pf(l) {
   const { prevDep: u, nextDep: f } = l;
   u && (u.nextDep = f, l.prevDep = void 0), f && (f.prevDep = u, l.nextDep = void 0);
 }
-let Je = !0;
+let We = !0;
 const Hc = [];
 function Kn() {
-  Hc.push(Je), Je = !1;
+  Hc.push(We), We = !1;
 }
 function Yn() {
   const l = Hc.pop();
-  Je = l === void 0 ? !0 : l;
+  We = l === void 0 ? !0 : l;
 }
 function Xl(l) {
   const { cleanup: u } = l;
@@ -358,7 +358,7 @@ class zc {
     this.computed = u, this.version = 0, this.activeLink = void 0, this.subs = void 0, this.map = void 0, this.key = void 0, this.sc = 0;
   }
   track(u) {
-    if (!le || !Je || le === this.computed)
+    if (!le || !We || le === this.computed)
       return;
     let f = this.activeLink;
     if (f === void 0 || f.sub !== le)
@@ -402,7 +402,7 @@ const ta = /* @__PURE__ */ new WeakMap(), gr = Symbol(
   ""
 );
 function _e(l, u, f) {
-  if (Je && le) {
+  if (We && le) {
     let g = ta.get(l);
     g || ta.set(l, g = /* @__PURE__ */ new Map());
     let w = g.get(f);
@@ -425,7 +425,7 @@ function kn(l, u, f, g, w, C) {
     if (a && f === "length") {
       const y = Number(g);
       d.forEach((m, v) => {
-        (v === "length" || v === Mi || !Jn(v) && v >= y) && _(m);
+        (v === "length" || v === Mi || !Wn(v) && v >= y) && _(m);
       });
     } else
       switch ((f !== void 0 || d.has(void 0)) && _(d.get(f)), p && _(d.get(Mi)), u) {
@@ -582,10 +582,10 @@ function Si(l, u, f = []) {
   return ba(), Yn(), g;
 }
 const bf = /* @__PURE__ */ ua("__proto__,__v_isRef,__isVue"), Uc = new Set(
-  /* @__PURE__ */ Object.getOwnPropertyNames(Symbol).filter((l) => l !== "arguments" && l !== "caller").map((l) => Symbol[l]).filter(Jn)
+  /* @__PURE__ */ Object.getOwnPropertyNames(Symbol).filter((l) => l !== "arguments" && l !== "caller").map((l) => Symbol[l]).filter(Wn)
 );
 function vf(l) {
-  Jn(l) || (l = String(l));
+  Wn(l) || (l = String(l));
   const u = ie(this);
   return _e(u, "has", l), u.hasOwnProperty(l);
 }
@@ -603,7 +603,7 @@ class $c {
     if (f === "__v_isShallow")
       return C;
     if (f === "__v_raw")
-      return g === (w ? C ? Sf : Kc : C ? Jc : Wc).get(u) || // receiver is not the reactive proxy, but has the same prototype
+      return g === (w ? C ? Sf : Kc : C ? Wc : Jc).get(u) || // receiver is not the reactive proxy, but has the same prototype
       // this means the receiver is a user proxy of the reactive proxy
       Object.getPrototypeOf(u) === Object.getPrototypeOf(g) ? u : void 0;
     const d = Dt(u);
@@ -622,7 +622,7 @@ class $c {
       // its class methods
       Ee(u) ? u : g
     );
-    return (Jn(f) ? Uc.has(f) : bf(f)) || (w || _e(u, "get", f), C) ? _ : Ee(_) ? d && pa(f) ? _ : _.value : de(_) ? w ? Yc(_) : wa(_) : _;
+    return (Wn(f) ? Uc.has(f) : bf(f)) || (w || _e(u, "get", f), C) ? _ : Ee(_) ? d && pa(f) ? _ : _.value : de(_) ? w ? Yc(_) : wa(_) : _;
   }
 }
 class Gc extends $c {
@@ -652,7 +652,7 @@ class Gc extends $c {
   }
   has(u, f) {
     const g = Reflect.has(u, f);
-    return (!Jn(f) || !Uc.has(f)) && _e(u, "has", f), g;
+    return (!Wn(f) || !Uc.has(f)) && _e(u, "has", f), g;
   }
   ownKeys(u) {
     return _e(
@@ -790,7 +790,7 @@ const Of = {
 }, Ef = {
   get: /* @__PURE__ */ _a(!0, !1)
 };
-const Wc = /* @__PURE__ */ new WeakMap(), Jc = /* @__PURE__ */ new WeakMap(), Kc = /* @__PURE__ */ new WeakMap(), Sf = /* @__PURE__ */ new WeakMap();
+const Jc = /* @__PURE__ */ new WeakMap(), Wc = /* @__PURE__ */ new WeakMap(), Kc = /* @__PURE__ */ new WeakMap(), Sf = /* @__PURE__ */ new WeakMap();
 function Pf(l) {
   switch (l) {
     case "Object":
@@ -814,7 +814,7 @@ function wa(l) {
     !1,
     _f,
     Of,
-    Wc
+    Jc
   );
 }
 function Lf(l) {
@@ -823,7 +823,7 @@ function Lf(l) {
     !1,
     jf,
     Cf,
-    Jc
+    Wc
   );
 }
 function Yc(l) {
@@ -1228,7 +1228,7 @@ const Bi = (l) => !!l.type.__asyncLoader, iu = (l) => l.type.__isKeepAlive;
 function Gf(l, u) {
   ou(l, "a", u);
 }
-function Wf(l, u) {
+function Jf(l, u) {
   ou(l, "da", u);
 }
 function ou(l, u, f = Ce) {
@@ -1244,10 +1244,10 @@ function ou(l, u, f = Ce) {
   if (Po(u, g, f), f) {
     let w = f.parent;
     for (; w && w.parent; )
-      iu(w.parent.vnode) && Jf(g, u, f, w), w = w.parent;
+      iu(w.parent.vnode) && Wf(g, u, f, w), w = w.parent;
   }
 }
-function Jf(l, u, f, g) {
+function Wf(l, u, f, g) {
   const w = Po(
     u,
     l,
@@ -1303,7 +1303,7 @@ const iy = Symbol.for("v-ndc"), ia = (l) => l ? Eu(l) ? Pa(l) : ia(l.parent) : n
     $nextTick: (l) => l.n || (l.n = Vf.bind(l.proxy)),
     $watch: (l) => Cy.bind(l)
   })
-), Ws = (l, u) => l !== ce && !l.__isScriptSetup && Zt(l, u), oy = {
+), Js = (l, u) => l !== ce && !l.__isScriptSetup && Zt(l, u), oy = {
   get({ _: l }, u) {
     if (u === "__v_skip")
       return !0;
@@ -1323,7 +1323,7 @@ const iy = Symbol.for("v-ndc"), ia = (l) => l ? Eu(l) ? Pa(l) : ia(l.parent) : n
             return C[u];
         }
       else {
-        if (Ws(g, u))
+        if (Js(g, u))
           return d[u] = 1, g[u];
         if (w !== ce && Zt(w, u))
           return d[u] = 2, w[u];
@@ -1357,13 +1357,13 @@ const iy = Symbol.for("v-ndc"), ia = (l) => l ? Eu(l) ? Pa(l) : ia(l.parent) : n
   },
   set({ _: l }, u, f) {
     const { data: g, setupState: w, ctx: C } = l;
-    return Ws(w, u) ? (w[u] = f, !0) : g !== ce && Zt(g, u) ? (g[u] = f, !0) : Zt(l.props, u) || u[0] === "$" && u.slice(1) in l ? !1 : (C[u] = f, !0);
+    return Js(w, u) ? (w[u] = f, !0) : g !== ce && Zt(g, u) ? (g[u] = f, !0) : Zt(l.props, u) || u[0] === "$" && u.slice(1) in l ? !1 : (C[u] = f, !0);
   },
   has({
     _: { data: l, setupState: u, accessCache: f, ctx: g, appContext: w, propsOptions: C }
   }, d) {
     let _;
-    return !!f[d] || l !== ce && Zt(l, d) || Ws(u, d) || (_ = C[0]) && Zt(_, d) || Zt(g, d) || Zt(Ni, d) || Zt(w.config.globalProperties, d);
+    return !!f[d] || l !== ce && Zt(l, d) || Js(u, d) || (_ = C[0]) && Zt(_, d) || Zt(g, d) || Zt(Ni, d) || Zt(w.config.globalProperties, d);
   },
   defineProperty(l, u, f) {
     return f.get != null ? l._.accessCache[u] = 0 : Zt(f, "value") && this.set(l, u, f.value, null), Reflect.defineProperty(l, u, f);
@@ -1447,7 +1447,7 @@ function sy(l) {
   function nt(rt, lt) {
     Dt(lt) ? lt.forEach((bt) => rt(bt.bind(f))) : lt && rt(lt.bind(f));
   }
-  if (nt(Kf, m), nt(Yf, v), nt(Zf, j), nt(Qf, O), nt(Gf, x), nt(Wf, S), nt(ry, M), nt(ny, N), nt(ey, V), nt(Xf, A), nt(su, L), nt(ty, F), Dt(U))
+  if (nt(Kf, m), nt(Yf, v), nt(Zf, j), nt(Qf, O), nt(Gf, x), nt(Jf, S), nt(ry, M), nt(ny, N), nt(ey, V), nt(Xf, A), nt(su, L), nt(ty, F), Dt(U))
     if (U.length) {
       const rt = l.exposed || (l.exposed = {});
       U.forEach((lt) => {
@@ -1727,7 +1727,7 @@ function yy(l, u, f, g) {
           if (Zt(C, v))
             j !== C[v] && (C[v] = j, p = !0);
           else {
-            const O = Wn(v);
+            const O = Jn(v);
             w[O] = aa(
               a,
               _,
@@ -1773,7 +1773,7 @@ function pu(l, u, f, g) {
         continue;
       const p = u[a];
       let y;
-      w && Zt(w, y = Wn(a)) ? !C || !C.includes(y) ? f[y] = p : (_ || (_ = {}))[y] = p : To(l.emitsOptions, a) || (!(a in g) || p !== g[a]) && (g[a] = p, d = !0);
+      w && Zt(w, y = Jn(a)) ? !C || !C.includes(y) ? f[y] = p : (_ || (_ = {}))[y] = p : To(l.emitsOptions, a) || (!(a in g) || p !== g[a]) && (g[a] = p, d = !0);
     }
   if (C) {
     const a = ie(f), p = _ || ce;
@@ -1841,12 +1841,12 @@ function fu(l, u, f = !1) {
     return de(l) && g.set(l, ui), ui;
   if (Dt(C))
     for (let y = 0; y < C.length; y++) {
-      const m = Wn(C[y]);
+      const m = Jn(C[y]);
       sc(m) && (d[m] = ce);
     }
   else if (C)
     for (const y in C) {
-      const m = Wn(y);
+      const m = Jn(y);
       if (sc(m)) {
         const v = C[y], j = d[m] = Dt(v) || Ht(v) ? { type: v } : Se({}, v), O = j.type;
         let x = !1, S = !0;
@@ -2066,7 +2066,7 @@ function wy(l, u) {
       null,
       Z,
       et,
-      Js(T, it),
+      Ws(T, it),
       ht,
       ft
     ), Q && yr(T, null, Z, "created"), V(ut, T, T.scopeId, ht, Z), wt) {
@@ -2123,7 +2123,7 @@ function wy(l, u) {
       ft,
       G,
       Z,
-      Js(B, et),
+      Ws(B, et),
       it
     ) : ht || lt(
       T,
@@ -2132,7 +2132,7 @@ function wy(l, u) {
       null,
       G,
       Z,
-      Js(B, et),
+      Ws(B, et),
       it,
       !1
     ), ut > 0) {
@@ -2710,7 +2710,7 @@ function wy(l, u) {
     createApp: dy(Mt)
   };
 }
-function Js({ type: l, props: u }, f) {
+function Ws({ type: l, props: u }, f) {
   return f === "svg" && l === "foreignObject" || f === "mathml" && l === "annotation-xml" && u && u.encoding && u.encoding.includes("html") ? void 0 : f;
 }
 function mr({ effect: l, job: u }, f) {
@@ -2804,7 +2804,7 @@ function ju(l, u) {
     return g;
   };
 }
-const Ey = (l, u) => u === "modelValue" || u === "model-value" ? l.modelModifiers : l[`${u}Modifiers`] || l[`${Wn(u)}Modifiers`] || l[`${wr(u)}Modifiers`];
+const Ey = (l, u) => u === "modelValue" || u === "model-value" ? l.modelModifiers : l[`${u}Modifiers`] || l[`${Jn(u)}Modifiers`] || l[`${wr(u)}Modifiers`];
 function Sy(l, u, ...f) {
   if (l.isUnmounted) return;
   const g = l.vnode.props || ce;
@@ -2812,7 +2812,7 @@ function Sy(l, u, ...f) {
   const C = u.startsWith("update:"), d = C && Ey(g, u.slice(7));
   d && (d.trim && (w = f.map((y) => me(y) ? y.trim() : y)), d.number && (w = f.map(rf)));
   let _, a = g[_ = Hs(u)] || // also try camelCase event handler (#2249)
-  g[_ = Hs(Wn(u))];
+  g[_ = Hs(Jn(u))];
   !a && C && (a = g[_ = Hs(wr(u))]), a && dn(
     a,
     l,
@@ -3302,7 +3302,7 @@ function Gy(l, u) {
   const { setup: g } = f;
   if (g) {
     Kn();
-    const w = l.setupContext = g.length > 1 ? Jy(l) : null, C = $i(l), d = Ui(
+    const w = l.setupContext = g.length > 1 ? Wy(l) : null, C = $i(l), d = Ui(
       g,
       l,
       0,
@@ -3340,17 +3340,17 @@ function Su(l, u, f) {
     }
   }
 }
-const Wy = {
+const Jy = {
   get(l, u) {
     return _e(l, "get", ""), l[u];
   }
 };
-function Jy(l) {
+function Wy(l) {
   const u = (f) => {
     l.exposed = f || {};
   };
   return {
-    attrs: new Proxy(l.attrs, Wy),
+    attrs: new Proxy(l.attrs, Jy),
     slots: l.slots,
     emit: l.emit,
     expose: u
@@ -3491,7 +3491,7 @@ function am(l, u) {
   const f = Zs[u];
   if (f)
     return f;
-  let g = Wn(u);
+  let g = Jn(u);
   if (g !== "filter" && g in l)
     return Zs[u] = g;
   g = Pc(g);
@@ -3506,7 +3506,7 @@ const vc = "http://www.w3.org/1999/xlink";
 function gc(l, u, f, g, w, C = uf(u)) {
   g && u.startsWith("xlink:") ? f == null ? l.removeAttributeNS(vc, u.slice(6, u.length)) : l.setAttributeNS(vc, u, f) : f == null || C && !Lc(f) ? l.removeAttribute(u) : l.setAttribute(
     u,
-    C ? "" : Jn(f) ? String(f) : f
+    C ? "" : Wn(f) ? String(f) : f
   );
 }
 function _c(l, u, f, g, w) {
@@ -3600,7 +3600,7 @@ function ym(l, u) {
 const kc = (l) => l.charCodeAt(0) === 111 && l.charCodeAt(1) === 110 && // lowercase letter
 l.charCodeAt(2) > 96 && l.charCodeAt(2) < 123, mm = (l, u, f, g, w, C) => {
   const d = w === "svg";
-  u === "class" ? nm(l, g, d) : u === "style" ? sm(l, f, g) : xo(u) ? ha(u) || um(l, u, f, g, C) : (u[0] === "." ? (u = u.slice(1), !0) : u[0] === "^" ? (u = u.slice(1), !1) : bm(l, u, g, d)) ? (_c(l, u, g), !l.tagName.includes("-") && (u === "value" || u === "checked" || u === "selected") && gc(l, u, g, d, C, u !== "value")) : /* #11081 force set props for possible async custom element */ l._isVueCE && (/[A-Z]/.test(u) || !me(g)) ? _c(l, Wn(u), g, C, u) : (u === "true-value" ? l._trueValue = g : u === "false-value" && (l._falseValue = g), gc(l, u, g, d));
+  u === "class" ? nm(l, g, d) : u === "style" ? sm(l, f, g) : xo(u) ? ha(u) || um(l, u, f, g, C) : (u[0] === "." ? (u = u.slice(1), !0) : u[0] === "^" ? (u = u.slice(1), !1) : bm(l, u, g, d)) ? (_c(l, u, g), !l.tagName.includes("-") && (u === "value" || u === "checked" || u === "selected") && gc(l, u, g, d, C, u !== "value")) : /* #11081 force set props for possible async custom element */ l._isVueCE && (/[A-Z]/.test(u) || !me(g)) ? _c(l, Jn(u), g, C, u) : (u === "true-value" ? l._trueValue = g : u === "false-value" && (l._falseValue = g), gc(l, u, g, d));
 };
 function bm(l, u, f, g) {
   if (g)
@@ -4449,7 +4449,7 @@ var Tu = { exports: {} };
       d.exports = function(nt, rt, lt, bt, Ct, St, Pt) {
         O(lt, rt, bt);
         var pt, Tt, Et, Gt = function(B) {
-          if (B === Ct && Jt) return Jt;
+          if (B === Ct && Wt) return Wt;
           if (!U && B && B in Mt) return Mt[B];
           switch (B) {
             case Y:
@@ -4462,12 +4462,12 @@ var Tu = { exports: {} };
           return function() {
             return new lt(this);
           };
-        }, Qt = rt + " Iterator", Yt = !1, Mt = nt.prototype, Lt = Mt[q] || Mt["@@iterator"] || Ct && Mt[Ct], Jt = !U && Lt || Gt(Ct), T = rt === "Array" && Mt.entries || Lt;
-        if (T && (pt = x(T.call(new nt()))) !== Object.prototype && pt.next && (m || x(pt) === F || (S ? S(pt, F) : j(pt[q]) || R(pt, q, at)), P(pt, Qt, !0, !0), m && (D[Qt] = at)), V && Ct === K && Lt && Lt.name !== K && (!m && M ? A(Mt, "name", K) : (Yt = !0, Jt = function() {
+        }, Qt = rt + " Iterator", Yt = !1, Mt = nt.prototype, Lt = Mt[q] || Mt["@@iterator"] || Ct && Mt[Ct], Wt = !U && Lt || Gt(Ct), T = rt === "Array" && Mt.entries || Lt;
+        if (T && (pt = x(T.call(new nt()))) !== Object.prototype && pt.next && (m || x(pt) === F || (S ? S(pt, F) : j(pt[q]) || R(pt, q, at)), P(pt, Qt, !0, !0), m && (D[Qt] = at)), V && Ct === K && Lt && Lt.name !== K && (!m && M ? A(Mt, "name", K) : (Yt = !0, Wt = function() {
           return y(Lt, this);
-        })), Ct) if (Tt = { values: Gt(K), keys: St ? Jt : Gt(Y), entries: Gt(tt) }, Pt) for (Et in Tt) (U || Yt || !(Et in Mt)) && R(Mt, Et, Tt[Et]);
+        })), Ct) if (Tt = { values: Gt(K), keys: St ? Wt : Gt(Y), entries: Gt(tt) }, Pt) for (Et in Tt) (U || Yt || !(Et in Mt)) && R(Mt, Et, Tt[Et]);
         else p({ target: rt, proto: !0, forced: U || Yt }, Tt);
-        return m && !Pt || Mt[q] === Jt || R(Mt, q, Jt, { name: Ct }), D[rt] = Jt, Tt;
+        return m && !Pt || Mt[q] === Wt || R(Mt, q, Wt, { name: Ct }), D[rt] = Wt, Tt;
       };
     }, 7657: (d, _, a) => {
       var p, y, m, v = a(9039), j = a(4901), O = a(34), x = a(2360), S = a(2787), P = a(6840), A = a(8227), R = a(6395), L = A("iterator"), D = !1;
@@ -4802,9 +4802,9 @@ var Tu = { exports: {} };
       (Y || tt || K || R || L) && (V = function(at) {
         var nt, rt, lt, bt, Ct, St, Pt, pt = this, Tt = A(pt), Et = j(at), Gt = Tt.raw;
         if (Gt) return Gt.lastIndex = pt.lastIndex, nt = m(V, Gt, Et), pt.lastIndex = Gt.lastIndex, nt;
-        var Qt = Tt.groups, Yt = K && pt.sticky, Mt = m(O, pt), Lt = pt.source, Jt = 0, T = Et;
+        var Qt = Tt.groups, Yt = K && pt.sticky, Mt = m(O, pt), Lt = pt.source, Wt = 0, T = Et;
         if (Yt && (Mt = U(Mt, "y", ""), F(Mt, "g") === -1 && (Mt += "g"), T = q(Et, pt.lastIndex), pt.lastIndex > 0 && (!pt.multiline || pt.multiline && M(Et, pt.lastIndex - 1) !== `
-`) && (Lt = "(?: " + Lt + ")", T = " " + T, Jt++), rt = new RegExp("^(?:" + Lt + ")", Mt)), tt && (rt = new RegExp("^" + Lt + "$(?!\\s)", Mt)), Y && (lt = pt.lastIndex), bt = m(N, Yt ? rt : pt, T), Yt ? bt ? (bt.input = q(bt.input, Jt), bt[0] = q(bt[0], Jt), bt.index = pt.lastIndex, pt.lastIndex += bt[0].length) : pt.lastIndex = 0 : Y && bt && (pt.lastIndex = pt.global ? bt.index + bt[0].length : lt), tt && bt && bt.length > 1 && m(D, bt[0], rt, function() {
+`) && (Lt = "(?: " + Lt + ")", T = " " + T, Wt++), rt = new RegExp("^(?:" + Lt + ")", Mt)), tt && (rt = new RegExp("^" + Lt + "$(?!\\s)", Mt)), Y && (lt = pt.lastIndex), bt = m(N, Yt ? rt : pt, T), Yt ? bt ? (bt.input = q(bt.input, Wt), bt[0] = q(bt[0], Wt), bt.index = pt.lastIndex, pt.lastIndex += bt[0].length) : pt.lastIndex = 0 : Y && bt && (pt.lastIndex = pt.global ? bt.index + bt[0].length : lt), tt && bt && bt.length > 1 && m(D, bt[0], rt, function() {
           for (Ct = 1; Ct < arguments.length - 2; Ct++) arguments[Ct] === void 0 && (bt[Ct] = void 0);
         }), bt && Qt) for (bt.groups = St = P(null), Ct = 0; Ct < Qt.length; Ct++) St[(Pt = Qt[Ct])[0]] = bt[Pt[1]];
         return bt;
@@ -5333,7 +5333,7 @@ var Tu = { exports: {} };
         var Pt, pt = arguments.length < 1 ? 0 : Y(function(Tt) {
           var Et = L(Tt, "number");
           return typeof Et == "bigint" ? Et : function(Gt) {
-            var Qt, Yt, Mt, Lt, Jt, T, B, G, Z = L(Gt, "number");
+            var Qt, Yt, Mt, Lt, Wt, T, B, G, Z = L(Gt, "number");
             if (R(Z)) throw new at("Cannot convert a Symbol value to a number");
             if (typeof Z == "string" && Z.length > 2) {
               if (Z = U(Z), (Qt = rt(Z, 0)) === 43 || Qt === 45) {
@@ -5351,8 +5351,8 @@ var Tu = { exports: {} };
                   default:
                     return +Z;
                 }
-                for (T = (Jt = nt(Z, 2)).length, B = 0; B < T; B++) if ((G = rt(Jt, B)) < 48 || G > Lt) return NaN;
-                return parseInt(Jt, Mt);
+                for (T = (Wt = nt(Z, 2)).length, B = 0; B < T; B++) if ((G = rt(Wt, B)) < 48 || G > Lt) return NaN;
+                return parseInt(Wt, Mt);
               }
             }
             return +Z;
@@ -5491,7 +5491,7 @@ var Tu = { exports: {} };
         S.catch !== P && x(S, "catch", P, { unsafe: !0 });
       }
     }, 436: (d, _, a) => {
-      var p, y, m, v = a(6518), j = a(6395), O = a(9088), x = a(4475), S = a(9565), P = a(6840), A = a(2967), R = a(687), L = a(7633), D = a(9306), N = a(4901), V = a(34), M = a(679), F = a(2293), U = a(9225).set, q = a(1955), Y = a(3138), K = a(1103), tt = a(8265), at = a(1181), nt = a(550), rt = a(916), lt = a(6043), bt = "Promise", Ct = rt.CONSTRUCTOR, St = rt.REJECTION_EVENT, Pt = rt.SUBCLASSING, pt = at.getterFor(bt), Tt = at.set, Et = nt && nt.prototype, Gt = nt, Qt = Et, Yt = x.TypeError, Mt = x.document, Lt = x.process, Jt = lt.f, T = Jt, B = !!(Mt && Mt.createEvent && x.dispatchEvent), G = "unhandledrejection", Z = function(Q) {
+      var p, y, m, v = a(6518), j = a(6395), O = a(9088), x = a(4475), S = a(9565), P = a(6840), A = a(2967), R = a(687), L = a(7633), D = a(9306), N = a(4901), V = a(34), M = a(679), F = a(2293), U = a(9225).set, q = a(1955), Y = a(3138), K = a(1103), tt = a(8265), at = a(1181), nt = a(550), rt = a(916), lt = a(6043), bt = "Promise", Ct = rt.CONSTRUCTOR, St = rt.REJECTION_EVENT, Pt = rt.SUBCLASSING, pt = at.getterFor(bt), Tt = at.set, Et = nt && nt.prototype, Gt = nt, Qt = Et, Yt = x.TypeError, Mt = x.document, Lt = x.process, Wt = lt.f, T = Wt, B = !!(Mt && Mt.createEvent && x.dispatchEvent), G = "unhandledrejection", Z = function(Q) {
         var ct;
         return !(!V(Q) || !N(ct = Q.then)) && ct;
       }, et = function(Q, ct) {
@@ -5559,14 +5559,14 @@ var Tu = { exports: {} };
       }).prototype, (p = function(Q) {
         Tt(this, { type: bt, done: !1, notified: !1, parent: !1, reactions: new tt(), rejection: !1, state: 0, value: void 0 });
       }).prototype = P(Qt, "then", function(Q, ct) {
-        var mt = pt(this), Ot = Jt(F(this, Gt));
+        var mt = pt(this), Ot = Wt(F(this, Gt));
         return mt.parent = !0, Ot.ok = !N(Q) || Q, Ot.fail = N(ct) && ct, Ot.domain = O ? Lt.domain : void 0, mt.state === 0 ? mt.reactions.add(Ot) : q(function() {
           et(Ot, mt);
         }), Ot.promise;
       }), y = function() {
         var Q = new p(), ct = pt(Q);
         this.promise = Q, this.resolve = wt(_t, ct), this.reject = wt(yt, ct);
-      }, lt.f = Jt = function(Q) {
+      }, lt.f = Wt = function(Q) {
         return Q === Gt || Q === void 0 ? new y(Q) : T(Q);
       }, !j && N(nt) && Et !== Object.prototype)) {
         m = Et.then, Pt || P(Et, "then", function(Q, ct) {
@@ -5680,7 +5680,7 @@ var Tu = { exports: {} };
           } catch {
           }
           return ft;
-        }, Jt = S(nt), T = 0; Jt.length > T; ) N(Lt, nt, Jt[T++]);
+        }, Wt = S(nt), T = 0; Wt.length > T; ) N(Lt, nt, Wt[T++]);
         rt.constructor = Lt, Lt.prototype = rt, V(y, "RegExp", Lt, { constructor: !0 });
       }
       q("RegExp");
@@ -5744,9 +5744,9 @@ var Tu = { exports: {} };
           Qt || (pt = R(pt));
           var Yt, Mt = Tt.global;
           Mt && (Yt = Tt.unicode, Tt.lastIndex = 0);
-          for (var Lt, Jt = []; (Lt = M(Tt, Et)) !== null && (K(Jt, Lt), Mt); ) R(Lt[0]) === "" && (Tt.lastIndex = D(Et, A(Tt.lastIndex), Yt));
-          for (var T, B = "", G = 0, Z = 0; Z < Jt.length; Z++) {
-            for (var et, it = R((Lt = Jt[Z])[0]), ht = U(q(P(Lt.index), Et.length), 0), ft = [], ut = 1; ut < Lt.length; ut++) K(ft, (T = Lt[ut]) === void 0 ? T : String(T));
+          for (var Lt, Wt = []; (Lt = M(Tt, Et)) !== null && (K(Wt, Lt), Mt); ) R(Lt[0]) === "" && (Tt.lastIndex = D(Et, A(Tt.lastIndex), Yt));
+          for (var T, B = "", G = 0, Z = 0; Z < Wt.length; Z++) {
+            for (var et, it = R((Lt = Wt[Z])[0]), ht = U(q(P(Lt.index), Et.length), 0), ft = [], ut = 1; ut < Lt.length; ut++) K(ft, (T = Lt[ut]) === void 0 ? T : String(T));
             var st = Lt.groups;
             if (Qt) {
               var wt = Y([it], ft, ht, Et);
@@ -5779,7 +5779,7 @@ var Tu = { exports: {} };
     }, 6412: (d, _, a) => {
       a(511)("asyncIterator");
     }, 6761: (d, _, a) => {
-      var p = a(6518), y = a(4475), m = a(9565), v = a(9504), j = a(6395), O = a(3724), x = a(4495), S = a(9039), P = a(9297), A = a(1625), R = a(8551), L = a(5397), D = a(6969), N = a(655), V = a(6980), M = a(2360), F = a(1072), U = a(8480), q = a(298), Y = a(3717), K = a(7347), tt = a(4913), at = a(6801), nt = a(8773), rt = a(6840), lt = a(2106), bt = a(5745), Ct = a(6119), St = a(421), Pt = a(3392), pt = a(8227), Tt = a(1951), Et = a(511), Gt = a(8242), Qt = a(687), Yt = a(1181), Mt = a(9213).forEach, Lt = Ct("hidden"), Jt = "Symbol", T = "prototype", B = Yt.set, G = Yt.getterFor(Jt), Z = Object[T], et = y.Symbol, it = et && et[T], ht = y.RangeError, ft = y.TypeError, ut = y.QObject, st = K.f, wt = tt.f, yt = q.f, _t = nt.f, Q = v([].push), ct = bt("symbols"), mt = bt("op-symbols"), Ot = bt("wks"), Bt = !ut || !ut[T] || !ut[T].findChild, Kt = function(Nt, zt, Ft) {
+      var p = a(6518), y = a(4475), m = a(9565), v = a(9504), j = a(6395), O = a(3724), x = a(4495), S = a(9039), P = a(9297), A = a(1625), R = a(8551), L = a(5397), D = a(6969), N = a(655), V = a(6980), M = a(2360), F = a(1072), U = a(8480), q = a(298), Y = a(3717), K = a(7347), tt = a(4913), at = a(6801), nt = a(8773), rt = a(6840), lt = a(2106), bt = a(5745), Ct = a(6119), St = a(421), Pt = a(3392), pt = a(8227), Tt = a(1951), Et = a(511), Gt = a(8242), Qt = a(687), Yt = a(1181), Mt = a(9213).forEach, Lt = Ct("hidden"), Wt = "Symbol", T = "prototype", B = Yt.set, G = Yt.getterFor(Wt), Z = Object[T], et = y.Symbol, it = et && et[T], ht = y.RangeError, ft = y.TypeError, ut = y.QObject, st = K.f, wt = tt.f, yt = q.f, _t = nt.f, Q = v([].push), ct = bt("symbols"), mt = bt("op-symbols"), Ot = bt("wks"), Bt = !ut || !ut[T] || !ut[T].findChild, Kt = function(Nt, zt, Ft) {
         var qt = st(Z, zt);
         qt && delete Z[zt], wt(Nt, zt, Ft), qt && Nt !== Z && wt(Z, zt, qt);
       }, ne = O && S(function() {
@@ -5788,7 +5788,7 @@ var Tu = { exports: {} };
         } })).a !== 7;
       }) ? Kt : wt, Xt = function(Nt, zt) {
         var Ft = ct[Nt] = M(it);
-        return B(Ft, { type: Jt, tag: Nt, description: zt }), O || (Ft.description = zt), Ft;
+        return B(Ft, { type: Wt, tag: Nt, description: zt }), O || (Ft.description = zt), Ft;
       }, re = function(Nt, zt, Ft) {
         Nt === Z && re(mt, zt, Ft), R(Nt);
         var qt = D(zt);
@@ -5824,12 +5824,12 @@ var Tu = { exports: {} };
         var Nt = arguments.length && arguments[0] !== void 0 ? N(arguments[0]) : void 0, zt = Pt(Nt), Ft = function(qt) {
           var he = this === void 0 ? y : this;
           he === Z && m(Ft, mt, qt), P(he, Lt) && P(he[Lt], zt) && (he[Lt][zt] = !1);
-          var Wi = V(1, qt);
+          var Ji = V(1, qt);
           try {
-            ne(he, zt, Wi);
+            ne(he, zt, Ji);
           } catch (pn) {
             if (!(pn instanceof ht)) throw pn;
-            Kt(he, zt, Wi);
+            Kt(he, zt, Ji);
           }
         };
         return O && Bt && ne(Z, zt, { configurable: !0, set: Ft }), Xt(zt, Nt);
@@ -5843,13 +5843,13 @@ var Tu = { exports: {} };
         return G(this).description;
       } }), j || rt(Z, "propertyIsEnumerable", te, { unsafe: !0 }))), p({ global: !0, constructor: !0, wrap: !0, forced: !x, sham: !x }, { Symbol: et }), Mt(F(Ot), function(Nt) {
         Et(Nt);
-      }), p({ target: Jt, stat: !0, forced: !x }, { useSetter: function() {
+      }), p({ target: Wt, stat: !0, forced: !x }, { useSetter: function() {
         Bt = !0;
       }, useSimple: function() {
         Bt = !1;
       } }), p({ target: "Object", stat: !0, forced: !x, sham: !O }, { create: function(Nt, zt) {
         return zt === void 0 ? M(Nt) : pe(M(Nt), zt);
-      }, defineProperty: re, defineProperties: pe, getOwnPropertyDescriptor: ee }), p({ target: "Object", stat: !0, forced: !x }, { getOwnPropertyNames: Zn }), Gt(), Qt(et, Jt), St[Lt] = !0;
+      }, defineProperty: re, defineProperties: pe, getOwnPropertyDescriptor: ee }), p({ target: "Object", stat: !0, forced: !x }, { getOwnPropertyNames: Zn }), Gt(), Qt(et, Wt), St[Lt] = !0;
     }, 9463: (d, _, a) => {
       var p = a(6518), y = a(3724), m = a(4475), v = a(9504), j = a(9297), O = a(4901), x = a(1625), S = a(655), P = a(2106), A = a(7740), R = m.Symbol, L = R && R.prototype;
       if (y && O(R) && (!("description" in L) || R().description !== void 0)) {
@@ -6370,19 +6370,19 @@ var Tu = { exports: {} };
             var c, h, b = (h = 2, function(I) {
               if (Array.isArray(I)) return I;
             }(c = i) || function(I, $) {
-              var W = I == null ? null : typeof Symbol < "u" && I[Symbol.iterator] || I["@@iterator"];
-              if (W != null) {
+              var J = I == null ? null : typeof Symbol < "u" && I[Symbol.iterator] || I["@@iterator"];
+              if (J != null) {
                 var X, dt, jt, xt, It = [], Vt = !0, $t = !1;
                 try {
-                  if (jt = (W = W.call(I)).next, $ === 0) {
-                    if (Object(W) !== W) return;
+                  if (jt = (J = J.call(I)).next, $ === 0) {
+                    if (Object(J) !== J) return;
                     Vt = !1;
-                  } else for (; !(Vt = (X = jt.call(W)).done) && (It.push(X.value), It.length !== $); Vt = !0) ;
+                  } else for (; !(Vt = (X = jt.call(J)).done) && (It.push(X.value), It.length !== $); Vt = !0) ;
                 } catch (vt) {
                   $t = !0, dt = vt;
                 } finally {
                   try {
-                    if (!Vt && W.return != null && (xt = W.return(), Object(xt) !== xt)) return;
+                    if (!Vt && J.return != null && (xt = J.return(), Object(xt) !== xt)) return;
                   } finally {
                     if ($t) throw dt;
                   }
@@ -6392,8 +6392,8 @@ var Tu = { exports: {} };
             }(c, h) || function(I, $) {
               if (I) {
                 if (typeof I == "string") return D(I, $);
-                var W = Object.prototype.toString.call(I).slice(8, -1);
-                return W === "Object" && I.constructor && (W = I.constructor.name), W === "Map" || W === "Set" ? Array.from(I) : W === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(W) ? D(I, $) : void 0;
+                var J = Object.prototype.toString.call(I).slice(8, -1);
+                return J === "Object" && I.constructor && (J = I.constructor.name), J === "Map" || J === "Set" ? Array.from(I) : J === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(J) ? D(I, $) : void 0;
               }
             }(c, h) || function() {
               throw new TypeError(`Invalid attempt to destructure non-iterable instance.
@@ -6515,15 +6515,15 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           this.schema.maxLength !== void 0 && this.input.setAttribute("maxlength", this.schema.maxLength), this.schema.pattern !== void 0 ? this.input.setAttribute("pattern", this.schema.pattern) : this.schema.minLength !== void 0 && this.input.setAttribute("pattern", ".{".concat(this.schema.minLength, ",}")), this.options.compact ? this.container.classList.add("compact") : this.options.input_width && (this.input.style.width = this.options.input_width), (this.schema.readOnly || this.schema.readonly || this.schema.template) && (this.disable(!0), this.input.setAttribute("readonly", "true")), this.setInputAttributes(["maxlength", "pattern", "readonly", "min", "max", "step"]), this.input.addEventListener("change", function($) {
             if ($.preventDefault(), $.stopPropagation(), e.schema.template) $.currentTarget.value = e.value;
             else {
-              var W = $.currentTarget.value, X = e.sanitize(W);
-              W !== X && ($.currentTarget.value = X), e.is_dirty = !0, e.refreshValue(), e.onChange(!0);
+              var J = $.currentTarget.value, X = e.sanitize(J);
+              J !== X && ($.currentTarget.value = X), e.is_dirty = !0, e.refreshValue(), e.onChange(!0);
             }
           }), this.options.input_height && (this.input.style.height = this.options.input_height), this.options.expand_height && (this.adjust_height = function($) {
             if ($) {
-              var W, X = $.offsetHeight;
-              if ($.offsetHeight < $.scrollHeight) for (W = 0; $.offsetHeight < $.scrollHeight + 3 && !(W > 100); ) W++, X++, $.style.height = "".concat(X, "px");
+              var J, X = $.offsetHeight;
+              if ($.offsetHeight < $.scrollHeight) for (J = 0; $.offsetHeight < $.scrollHeight + 3 && !(J > 100); ) J++, X++, $.style.height = "".concat(X, "px");
               else {
-                for (W = 0; $.offsetHeight >= $.scrollHeight + 3 && !(W > 100); ) W++, X--, $.style.height = "".concat(X, "px");
+                for (J = 0; $.offsetHeight >= $.scrollHeight + 3 && !(J > 100); ) J++, X--, $.style.height = "".concat(X, "px");
                 $.style.height = "".concat(X + 1, "px");
               }
             }
@@ -6728,7 +6728,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }(o);
         return Yt(n) == "symbol" ? n : n + "";
       }
-      function Jt(o, n, r) {
+      function Wt(o, n, r) {
         return n = G(n), function(s, t) {
           if (t && (Yt(t) === "object" || typeof t == "function")) return t;
           if (t !== void 0) throw new TypeError("Derived constructors may only return object or undefined");
@@ -6775,7 +6775,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         function n() {
           return function(t, e) {
             if (!(t instanceof e)) throw new TypeError("Cannot call a class as a function");
-          }(this, n), Jt(this, n, arguments);
+          }(this, n), Wt(this, n, arguments);
         }
         return function(t, e) {
           if (typeof e != "function" && e !== null) throw new TypeError("Super expression must either be null or a function");
@@ -6928,8 +6928,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           var i = this, c = this.getButton(this.getItemTitle(), "delete", "button_delete_row_title", [this.getItemTitle()]);
           return c.classList.add("delete", "json-editor-btntype-delete"), c.setAttribute("data-i", t), c.addEventListener("click", function(h) {
             if (h.preventDefault(), h.stopPropagation(), !i.askConfirmation()) return !1;
-            var b = 1 * h.currentTarget.getAttribute("data-i"), k = i.getValue().filter(function($, W) {
-              return W !== b;
+            var b = 1 * h.currentTarget.getAttribute("data-i"), k = i.getValue().filter(function($, J) {
+              return J !== b;
             }), E = null, I = i.rows[b].getValue();
             i.setValue(k), i.rows[b] ? E = i.rows[b].tab : i.rows[b - 1] && (E = i.rows[b - 1].tab), E && (i.active_tab = E, i.refreshTabs()), i.onChange(!0), i.jsoneditor.trigger("deleteRow", I);
           }), e && e.appendChild(c), c;
@@ -6942,8 +6942,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             k.forEach(function(I, $) {
               if ($ === E) {
                 if (h.items.type === "string" && h.items.format === "uuid") I = A();
-                else if (h.items.type === "object" && h.items.properties) for (var W = 0, X = Object.keys(I); W < X.length; W++) {
-                  var dt = X[W];
+                else if (h.items.type === "object" && h.items.properties) for (var J = 0, X = Object.keys(I); J < X.length; J++) {
+                  var dt = X[J];
                   h.items.properties && h.items.properties[dt] && h.items.properties[dt].format === "uuid" && (I[dt] = A());
                 }
                 k.push(I);
@@ -7390,7 +7390,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return r.__proto__ = s, r;
         }, he(o, n);
       }
-      var Wi = function(o) {
+      var Ji = function(o) {
         function n() {
           return function(t, e) {
             if (!(t instanceof e)) throw new TypeError("Cannot call a class as a function");
@@ -7882,13 +7882,13 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return n && typeof Symbol == "function" && n.constructor === Symbol && n !== Symbol.prototype ? "symbol" : typeof n;
         }, Or(o);
       }
-      function Wu(o, n) {
+      function Ju(o, n) {
         for (var r = 0; r < n.length; r++) {
           var s = n[r];
-          s.enumerable = s.enumerable || !1, s.configurable = !0, "value" in s && (s.writable = !0), Object.defineProperty(o, Ju(s.key), s);
+          s.enumerable = s.enumerable || !1, s.configurable = !0, "value" in s && (s.writable = !0), Object.defineProperty(o, Wu(s.key), s);
         }
       }
-      function Ju(o) {
+      function Wu(o) {
         var n = function(r, s) {
           if (Or(r) != "object" || !r) return r;
           var t = r[Symbol.toPrimitive];
@@ -7983,7 +7983,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             }, []);
             this.input.controlgroup = this.control, h.length ? this.theme.addInputError(this.input, "".concat(h.join(". "), ".")) : this.theme.removeInputError(this.input);
           }
-        } }]) && Wu(r.prototype, s), Object.defineProperty(r, "prototype", { writable: !1 }), r;
+        } }]) && Ju(r.prototype, s), Object.defineProperty(r, "prototype", { writable: !1 }), r;
         var r, s;
       }(F);
       function Cr(o) {
@@ -8141,8 +8141,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                 }).bind(null, I, E, this.enumSource[h].sort === "desc" ? 1 : -1)(), i = i.concat(I), c = c.concat(E);
               }
             }
-            var W = this.value;
-            this.theme.setSelectOptions(this.input, i, c), this.enum_options = i, this.enum_display = c, this.enum_values = i, i.includes(W) || this.jsoneditor.options.enum_source_value_auto_select !== !1 ? (this.input.value = W, this.value = W) : (this.input.value = i[0], this.value = this.typecast(i[0] || ""), this.parent && !this.watchLoop ? this.parent.onChildEditorChange(this) : this.jsoneditor.onChange(), this.jsoneditor.notifyWatchers(this.path));
+            var J = this.value;
+            this.theme.setSelectOptions(this.input, i, c), this.enum_options = i, this.enum_display = c, this.enum_values = i, i.includes(J) || this.jsoneditor.options.enum_source_value_auto_select !== !1 ? (this.input.value = J, this.value = J) : (this.input.value = i[0], this.value = this.typecast(i[0] || ""), this.parent && !this.watchLoop ? this.parent.onChildEditorChange(this) : this.jsoneditor.onChange(), this.jsoneditor.notifyWatchers(this.path));
           }
           Pn(Fe(n.prototype), "onWatchedFieldChange", this).call(this);
         } }, { key: "enable", value: function() {
@@ -8376,8 +8376,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         } }, { key: "setValue", value: function(t, e, i) {
           if (t = this.applyConstFilter(t), this.schema.type === "string") _i(Ln(n.prototype), "setValue", this).call(this, t, e, i), this.flatpickr && this.flatpickr.setDate(t);
           else if (t > 0) {
-            var c = new Date(1e3 * t), h = c.getFullYear(), b = this.zeroPad(c.getMonth() + 1), k = this.zeroPad(c.getDate()), E = this.zeroPad(c.getHours()), I = this.zeroPad(c.getMinutes()), $ = this.zeroPad(c.getSeconds()), W = [h, b, k].join("-"), X = [E, I, $].join(":"), dt = "".concat(W, "T").concat(X);
-            this.schema.format === "date" ? dt = W : this.schema.format === "time" && (dt = X), this.input.value = dt, this.refreshValue(), this.flatpickr && this.flatpickr.setDate(dt);
+            var c = new Date(1e3 * t), h = c.getFullYear(), b = this.zeroPad(c.getMonth() + 1), k = this.zeroPad(c.getDate()), E = this.zeroPad(c.getHours()), I = this.zeroPad(c.getMinutes()), $ = this.zeroPad(c.getSeconds()), J = [h, b, k].join("-"), X = [E, I, $].join(":"), dt = "".concat(J, "T").concat(X);
+            this.schema.format === "date" ? dt = J : this.schema.format === "time" && (dt = X), this.input.value = dt, this.refreshValue(), this.flatpickr && this.flatpickr.setDate(dt);
           }
         } }, { key: "destroy", value: function() {
           this.flatpickr && this.flatpickr.destroy(), this.flatpickr = null, _i(Ln(n.prototype), "destroy", this).call(this);
@@ -8641,19 +8641,19 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
               }(k = b) || function(X, dt) {
                 var jt = X == null ? null : typeof Symbol < "u" && X[Symbol.iterator] || X["@@iterator"];
                 if (jt != null) {
-                  var xt, It, Vt, $t, vt = [], kt = !0, Wt = !1;
+                  var xt, It, Vt, $t, vt = [], kt = !0, Jt = !1;
                   try {
                     if (Vt = (jt = jt.call(X)).next, dt === 0) {
                       if (Object(jt) !== jt) return;
                       kt = !1;
                     } else for (; !(kt = (xt = Vt.call(jt)).done) && (vt.push(xt.value), vt.length !== dt); kt = !0) ;
                   } catch (oe) {
-                    Wt = !0, It = oe;
+                    Jt = !0, It = oe;
                   } finally {
                     try {
                       if (!kt && jt.return != null && ($t = jt.return(), Object($t) !== $t)) return;
                     } finally {
-                      if (Wt) throw It;
+                      if (Jt) throw It;
                     }
                   }
                   return vt;
@@ -8667,8 +8667,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
               }(k, E) || function() {
                 throw new TypeError(`Invalid attempt to destructure non-iterable instance.
 In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
-              }()), $ = I[0], W = I[1];
-              return i($, W);
+              }()), $ = I[0], J = I[1];
+              return i($, J);
             }), h = Array.isArray(t) ? "<ol>".concat(h, "</ol>") : "<ul style='margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;'>".concat(h, "</ul>");
           }
           return typeof t == "boolean" ? t ? "true" : "false" : typeof t == "string" ? t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") : t;
@@ -8819,14 +8819,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         return Pr(n) == "symbol" ? n : n + "";
       }
       function wh(o, n, r) {
-        return n = Ji(n), function(s, t) {
+        return n = Wi(n), function(s, t) {
           if (t && (Pr(t) === "object" || typeof t == "function")) return t;
           if (t !== void 0) throw new TypeError("Derived constructors may only return object or undefined");
           return function(e) {
             if (e === void 0) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
             return e;
           }(s);
-        }(o, $a() ? Reflect.construct(n, r || [], Ji(o).constructor) : n.apply(o, r));
+        }(o, $a() ? Reflect.construct(n, r || [], Wi(o).constructor) : n.apply(o, r));
       }
       function $a() {
         try {
@@ -8838,10 +8838,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return !!o;
         })();
       }
-      function Ji(o) {
-        return Ji = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function(n) {
+      function Wi(o) {
+        return Wi = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function(n) {
           return n.__proto__ || Object.getPrototypeOf(n);
-        }, Ji(o);
+        }, Wi(o);
       }
       function qo(o, n) {
         return qo = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function(r, s) {
@@ -8938,7 +8938,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return r.__proto__ = s, r;
         }, $o(o, n);
       }
-      var Wa = function(o) {
+      var Ja = function(o) {
         function n() {
           return function(t, e) {
             if (!(t instanceof e)) throw new TypeError("Cannot call a class as a function");
@@ -9006,15 +9006,15 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             if (e === void 0) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
             return e;
           }(s);
-        }(o, Ja() ? Reflect.construct(n, r || [], Ki(o).constructor) : n.apply(o, r));
+        }(o, Wa() ? Reflect.construct(n, r || [], Ki(o).constructor) : n.apply(o, r));
       }
-      function Ja() {
+      function Wa() {
         try {
           var o = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function() {
           }));
         } catch {
         }
-        return (Ja = function() {
+        return (Wa = function() {
           return !!o;
         })();
       }
@@ -9047,7 +9047,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           }(this.value) ? parseInt(this.value) : this.value : void this.shouldBeUnset();
         } }]) && Ch(r.prototype, s), Object.defineProperty(r, "prototype", { writable: !1 }), r;
         var r, s;
-      }(Wa);
+      }(Ja);
       function Rr(o) {
         return Rr = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
           return typeof n;
@@ -9094,8 +9094,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return !!o;
         })();
       }
-      function Wo() {
-        return Wo = typeof Reflect < "u" && Reflect.get ? Reflect.get.bind() : function(o, n, r) {
+      function Jo() {
+        return Jo = typeof Reflect < "u" && Reflect.get ? Reflect.get.bind() : function(o, n, r) {
           var s = function(e, i) {
             for (; !Object.prototype.hasOwnProperty.call(e, i) && (e = Ir(e)) !== null; ) ;
             return e;
@@ -9104,17 +9104,17 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             var t = Object.getOwnPropertyDescriptor(s, n);
             return t.get ? t.get.call(arguments.length < 3 ? o : r) : t.value;
           }
-        }, Wo.apply(this, arguments);
+        }, Jo.apply(this, arguments);
       }
       function Ir(o) {
         return Ir = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function(n) {
           return n.__proto__ || Object.getPrototypeOf(n);
         }, Ir(o);
       }
-      function Jo(o, n) {
-        return Jo = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function(r, s) {
+      function Wo(o, n) {
+        return Wo = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function(r, s) {
           return r.__proto__ = s, r;
-        }, Jo(o, n);
+        }, Wo(o, n);
       }
       var Ah = function(o) {
         function n() {
@@ -9124,9 +9124,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }
         return function(t, e) {
           if (typeof e != "function" && e !== null) throw new TypeError("Super expression must either be null or a function");
-          t.prototype = Object.create(e && e.prototype, { constructor: { value: t, writable: !0, configurable: !0 } }), Object.defineProperty(t, "prototype", { writable: !1 }), e && Jo(t, e);
+          t.prototype = Object.create(e && e.prototype, { constructor: { value: t, writable: !0, configurable: !0 } }), Object.defineProperty(t, "prototype", { writable: !1 }), e && Wo(t, e);
         }(n, o), r = n, (s = [{ key: "preBuild", value: function() {
-          if (Wo(Ir(n.prototype), "preBuild", this).call(this), this.schema.options || (this.schema.options = {}), !this.schema.options.cleave) switch (this.format) {
+          if (Jo(Ir(n.prototype), "preBuild", this).call(this), this.schema.options || (this.schema.options = {}), !this.schema.options.cleave) switch (this.format) {
             case "ipv6":
               this.schema.options.cleave = { delimiters: [":"], blocks: [4, 4, 4, 4, 4, 4, 4, 4], uppercase: !0 };
               break;
@@ -9361,8 +9361,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
               Object.keys(c.dependentRequired).forEach(function(I) {
                 if (h[I] !== void 0) {
                   var $ = c.dependentRequired[I];
-                  E = $.filter(function(W) {
-                    return !x(h, W);
+                  E = $.filter(function(J) {
+                    return !x(h, J);
                   });
                 }
               }), E.length > 0 && k.push({ message: "Must have the required properties: " + E.join(", "), path: b });
@@ -9372,14 +9372,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             var k = this, E = [];
             return Object.keys(c.dependentSchemas).forEach(function(I) {
               if (h[I] !== void 0) {
-                var $ = c.dependentSchemas[I], W = k._validateSchema($, h, b);
-                E = [].concat(ue(E), ue(W));
+                var $ = c.dependentSchemas[I], J = k._validateSchema($, h, b);
+                E = [].concat(ue(E), ue(J));
               }
             }), E;
           }, contains: function(c, h, b) {
             var k = this, E = [], I = 0;
-            h.forEach(function(W) {
-              k._validateSchema(c.contains, W, b).length === 0 && I++;
+            h.forEach(function(J) {
+              k._validateSchema(c.contains, J, b).length === 0 && I++;
             });
             var $ = I === 0;
             return c.minContains !== void 0 ? I < c.minContains && E.push({ message: this.translate("error_minContains", [I, c.minContains], c), path: b }) : $ && E.push({ message: this.translate("error_contains", null, c), path: b }), c.maxContains !== void 0 && I > c.maxContains && E.push({ message: this.translate("error_maxContains", [I, c.maxContains], c), path: b }), E;
@@ -9411,8 +9411,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             }) ? [] : [{ path: b, property: "anyOf", message: this.translate("error_anyOf", null, c) }];
           }, oneOf: function(c, h, b) {
             var k = this, E = 0, I = [];
-            c.oneOf.forEach(function(W, X) {
-              var dt = k._validateSchema(W, h, b);
+            c.oneOf.forEach(function(J, X) {
+              var dt = k._validateSchema(J, h, b);
               dt.length || E++, dt.forEach(function(jt) {
                 jt.path = "".concat(b, ".oneOf[").concat(X, "]").concat(jt.path.substr(b.length));
               }), I.push.apply(I, ue(dt));
@@ -9470,8 +9470,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
               }
               E.push.apply(E, ue(this._validateSchema(c.additionalItems, h[I], "".concat(b, ".").concat(I))));
             }
-            else h.forEach(function($, W) {
-              E.push.apply(E, ue(k._validateSchema(c.items, $, "".concat(b, ".").concat(W))));
+            else h.forEach(function($, J) {
+              E.push.apply(E, ue(k._validateSchema(c.items, $, "".concat(b, ".").concat(J))));
             });
             return E;
           }, maxItems: function(c, h, b) {
@@ -9500,22 +9500,22 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           }, properties: function(c, h, b, k) {
             var E = this, I = [];
             return Object.entries(c.properties).forEach(function($) {
-              var W = ji($, 2), X = W[0], dt = W[1];
+              var J = ji($, 2), X = J[0], dt = J[1];
               k[X] = !0, I.push.apply(I, ue(E._validateSchema(dt, h[X], "".concat(b, ".").concat(X))));
             }), I;
           }, patternProperties: function(c, h, b, k) {
             var E = this, I = [];
             return Object.entries(c.patternProperties).forEach(function($) {
-              var W = ji($, 2), X = W[0], dt = W[1], jt = new RegExp(X);
+              var J = ji($, 2), X = J[0], dt = J[1], jt = new RegExp(X);
               Object.entries(h).forEach(function(xt) {
                 var It = ji(xt, 2), Vt = It[0], $t = It[1];
                 jt.test(Vt) && (k[Vt] = !0, I.push.apply(I, ue(E._validateSchema(dt, $t, "".concat(b, ".").concat(Vt)))));
               });
             }), I;
           } }, this._validateObjectSubSchema2 = { propertyNames: function(c, h, b, k) {
-            for (var E, I = this, $ = [], W = Object.keys(h), X = null, dt = function() {
+            for (var E, I = this, $ = [], J = Object.keys(h), X = null, dt = function() {
               var xt = "";
-              return X = W[jt], typeof c.propertyNames == "boolean" ? c.propertyNames === !0 ? 0 : ($.push({ path: b, property: "propertyNames", message: I.translate("error_property_names_false", [X], c) }), 1) : Object.entries(c.propertyNames).every(function(It) {
+              return X = J[jt], typeof c.propertyNames == "boolean" ? c.propertyNames === !0 ? 0 : ($.push({ path: b, property: "propertyNames", message: I.translate("error_property_names_false", [X], c) }), 1) : Object.entries(c.propertyNames).every(function(It) {
                 var Vt = ji(It, 2), $t = Vt[0], vt = Vt[1], kt = !1;
                 switch ($t) {
                   case "maxLength":
@@ -9539,8 +9539,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                       xt = "error_property_names_enum";
                       break;
                     }
-                    if (vt.forEach(function(Wt) {
-                      Wt === X && (kt = !0);
+                    if (vt.forEach(function(Jt) {
+                      Jt === X && (kt = !0);
                     }), !kt) {
                       xt = "error_property_names_enum_mismatch";
                       break;
@@ -9561,26 +9561,26 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                 }
                 return $.push({ path: b, property: "propertyNames", message: I.translate(xt, [X], c) }), !1;
               }) ? void 0 : 1;
-            }, jt = 0; jt < W.length && ((E = dt()) === 0 || E !== 1); jt++) ;
+            }, jt = 0; jt < J.length && ((E = dt()) === 0 || E !== 1); jt++) ;
             return $;
           }, additionalProperties: function(c, h, b, k) {
             for (var E = [], I = Object.keys(h), $ = 0; $ < I.length; $++) {
-              var W = I[$];
-              if (!k[W]) {
+              var J = I[$];
+              if (!k[J]) {
                 if (!c.additionalProperties) {
-                  E.push({ path: b, property: "additionalProperties", message: this.translate("error_additional_properties", [W], c) });
+                  E.push({ path: b, property: "additionalProperties", message: this.translate("error_additional_properties", [J], c) });
                   break;
                 }
                 if (c.additionalProperties === !0) break;
-                E.push.apply(E, ue(this._validateSchema(c.additionalProperties, h[W], "".concat(b, ".").concat(W))));
+                E.push.apply(E, ue(this._validateSchema(c.additionalProperties, h[J], "".concat(b, ".").concat(J))));
               }
             }
             return E;
           }, dependencies: function(c, h, b) {
             var k = this, E = [];
             return Object.entries(c.dependencies).forEach(function(I) {
-              var $ = ji(I, 2), W = $[0], X = $[1];
-              h[W] !== void 0 && (Array.isArray(X) ? X.forEach(function(dt) {
+              var $ = ji(I, 2), J = $[0], X = $[1];
+              h[J] !== void 0 && (Array.isArray(X) ? X.forEach(function(dt) {
                 h[dt] === void 0 && E.push({ path: b, property: "dependencies", message: k.translate("error_dependency", [dt], c) });
               }) : E.push.apply(E, ue(k._validateSchema(X, h, b))));
             }), E;
@@ -9647,8 +9647,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             var I = this._getSchema(s).properties;
             for (var $ in I) if (x(I, $)) {
               if (ze(r[$]) === "object" && ze(I[$]) === "object" && ze(I[$].properties) === "object") {
-                var W = this.fitTest(r[$], I[$], t / 100);
-                e.match += W.match, e.extra += W.extra;
+                var J = this.fitTest(r[$], I[$], t / 100);
+                e.match += J.match, e.extra += J.extra;
               }
               r[$] !== void 0 && (e.match += t);
             } else e.extra += t;
@@ -9716,8 +9716,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                     if (I !== b) throw new Error("".concat(E.flatpickr.config.mode, " mismatch"));
                   } else if (E.flatpickr.formatDate(E.flatpickr.parseDate(b, E.flatpickr.config.dateFormat), E.flatpickr.config.dateFormat) !== b) throw new Error("mismatch");
                 } catch {
-                  var W = E.flatpickr.config.errorDateFormat !== void 0 ? E.flatpickr.config.errorDateFormat : E.flatpickr.config.dateFormat;
-                  return [{ path: k, property: "format", message: e.translate("error_".concat(E.format.replace(/-/g, "_")), [W], h) }];
+                  var J = E.flatpickr.config.errorDateFormat !== void 0 ? E.flatpickr.config.errorDateFormat : E.flatpickr.config.dateFormat;
+                  return [{ path: k, property: "format", message: e.translate("error_".concat(E.format.replace(/-/g, "_")), [J], h) }];
                 }
               }
               return [];
@@ -9922,8 +9922,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           t = this.applyConstFilter(t);
           var c = this.type, h = { match: 0, extra: 0, i: this.type }, b = { match: 0, i: null };
           this.validators.forEach(function(I, $) {
-            var W = null;
-            i.anyOf !== void 0 && i.anyOf && (W = I.fitTest(t), (h.match < W.match || h.match === W.match && h.extra > W.extra) && ((h = W).i = $)), I.validate(t).length || b.i !== null ? h = b : (b.i = $, W !== null && (b.match = W.match));
+            var J = null;
+            i.anyOf !== void 0 && i.anyOf && (J = I.fitTest(t), (h.match < J.match || h.match === J.match && h.extra > J.extra) && ((h = J).i = $)), I.validate(t).length || b.i !== null ? h = b : (b.i = $, J !== null && (b.match = J.match));
           });
           var k = b.i;
           this.anyOf !== void 0 && this.anyOf && b.match < h.match && (k = h.i), this.if && (k = this.getIfType(t)), k === null && (k = this.type), this.type = k, this.switcher.value = this.display_text[k];
@@ -10012,7 +10012,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return r.__proto__ = s, r;
         }, Xo(o, n);
       }
-      var Wh = function(o) {
+      var Jh = function(o) {
         function n() {
           return function(t, e) {
             if (!(t instanceof e)) throw new TypeError("Cannot call a class as a function");
@@ -10097,7 +10097,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return n && typeof Symbol == "function" && n.constructor === Symbol && n !== Symbol.prototype ? "symbol" : typeof n;
         }, fn(o);
       }
-      function Jh(o, n) {
+      function Wh(o, n) {
         for (var r = 0; r < n.length; r++) {
           var s = n[r];
           s.enumerable = s.enumerable || !1, s.configurable = !0, "value" in s && (s.writable = !0), Object.defineProperty(o, ol(s.key), s);
@@ -10193,8 +10193,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           if (this.row_container) {
             var c;
             this.property_order = Object.keys(this.editors), this.property_order = this.property_order.sort(function($t, vt) {
-              var kt = i.editors[$t].schema.propertyOrder, Wt = i.editors[vt].schema.propertyOrder;
-              return typeof kt != "number" && (kt = 1e3), typeof Wt != "number" && (Wt = 1e3), kt - Wt;
+              var kt = i.editors[$t].schema.propertyOrder, Jt = i.editors[vt].schema.propertyOrder;
+              return typeof kt != "number" && (kt = 1e3), typeof Jt != "number" && (Jt = 1e3), kt - Jt;
             });
             var h, b = this.format === "categories", k = [], E = null, I = null;
             if (this.format === "grid-strict") {
@@ -10202,7 +10202,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
               if (h = [], this.property_order.forEach(function($t) {
                 var vt = i.editors[$t];
                 if (!vt.property_removed) {
-                  var kt = vt.options.hidden ? 0 : vt.options.grid_columns || vt.getNumColumns(), Wt = vt.options.hidden ? 0 : vt.options.grid_offset || 0, oe = !vt.options.hidden && (vt.options.grid_break || !1), we = { key: $t, width: kt, offset: Wt, height: vt.options.hidden ? 0 : vt.container.offsetHeight };
+                  var kt = vt.options.hidden ? 0 : vt.options.grid_columns || vt.getNumColumns(), Jt = vt.options.hidden ? 0 : vt.options.grid_offset || 0, oe = !vt.options.hidden && (vt.options.grid_break || !1), we = { key: $t, width: kt, offset: Jt, height: vt.options.hidden ? 0 : vt.container.offsetHeight };
                   h.push(we), k[$] = h, oe && ($++, h = []);
                 }
               }), this.layout === JSON.stringify(k)) return !1;
@@ -10211,13 +10211,13 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
               for (this.property_order.forEach(function($t) {
                 var vt = i.editors[$t];
                 if (!vt.property_removed) {
-                  for (var kt = !1, Wt = vt.options.hidden ? 0 : vt.options.grid_columns || vt.getNumColumns(), oe = vt.options.hidden ? 0 : vt.container.offsetHeight, we = 0; we < k.length; we++) k[we].width + Wt <= 12 && (!oe || 0.5 * k[we].minh < oe && 2 * k[we].maxh > oe) && (kt = we);
-                  kt === !1 && (k.push({ width: 0, minh: 999999, maxh: 0, editors: [] }), kt = k.length - 1), k[kt].editors.push({ key: $t, width: Wt, height: oe }), k[kt].width += Wt, k[kt].minh = Math.min(k[kt].minh, oe), k[kt].maxh = Math.max(k[kt].maxh, oe);
+                  for (var kt = !1, Jt = vt.options.hidden ? 0 : vt.options.grid_columns || vt.getNumColumns(), oe = vt.options.hidden ? 0 : vt.container.offsetHeight, we = 0; we < k.length; we++) k[we].width + Jt <= 12 && (!oe || 0.5 * k[we].minh < oe && 2 * k[we].maxh > oe) && (kt = we);
+                  kt === !1 && (k.push({ width: 0, minh: 999999, maxh: 0, editors: [] }), kt = k.length - 1), k[kt].editors.push({ key: $t, width: Jt, height: oe }), k[kt].width += Jt, k[kt].minh = Math.min(k[kt].minh, oe), k[kt].maxh = Math.max(k[kt].maxh, oe);
                 }
               }), t = 0; t < k.length; t++) if (k[t].width < 12) {
-                var W = !1, X = 0;
-                for (e = 0; e < k[t].editors.length; e++) (W === !1 || k[t].editors[e].width > k[t].editors[W].width) && (W = e), k[t].editors[e].width *= 12 / k[t].width, k[t].editors[e].width = Math.floor(k[t].editors[e].width), X += k[t].editors[e].width;
-                X < 12 && (k[t].editors[W].width += 12 - X), k[t].width = 12;
+                var J = !1, X = 0;
+                for (e = 0; e < k[t].editors.length; e++) (J === !1 || k[t].editors[e].width > k[t].editors[J].width) && (J = e), k[t].editors[e].width *= 12 / k[t].width, k[t].editors[e].width = Math.floor(k[t].editors[e].width), X += k[t].editors[e].width;
+                X < 12 && (k[t].editors[J].width += 12 - X), k[t].width = 12;
               }
               if (this.layout === JSON.stringify(k)) return !1;
               for (this.layout = JSON.stringify(k), c = document.createElement("div"), t = 0; t < k.length; t++) for (h = this.theme.getGridRow(), c.appendChild(h), e = 0; e < k[t].editors.length; e++) E = k[t].editors[e].key, (I = this.editors[E]).options.hidden ? I.container.style.display = "none" : this.theme.setGridColumnSize(I.container, k[t].editors[e].width), h.appendChild(I.container);
@@ -10227,10 +10227,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                 for (this.property_order.forEach(function($t) {
                   var vt = i.editors[$t];
                   if (!vt.property_removed) {
-                    var kt = i.theme.getTabContent(), Wt = vt.schema && (vt.schema.type === "object" || vt.schema.type === "array");
-                    kt.isObjOrArray = Wt;
+                    var kt = i.theme.getTabContent(), Jt = vt.schema && (vt.schema.type === "object" || vt.schema.type === "array");
+                    kt.isObjOrArray = Jt;
                     var oe = i.theme.getGridRow();
-                    vt.tab || (i.basicPane === void 0 ? i.addRow(vt, jt, kt) : i.addRow(vt, jt, i.basicPane)), kt.id = i.getValidId(vt.tab_text.textContent), Wt ? (kt.appendChild(oe), xt.appendChild(kt), i.theme.addTopTab(jt, vt.tab)) : (dt.appendChild(oe), xt.childElementCount > 0 ? xt.firstChild.isObjOrArray && (kt.appendChild(dt), xt.insertBefore(kt, xt.firstChild), i.theme.insertBasicTopTab(vt.tab, jt), vt.basicPane = kt) : (kt.appendChild(dt), xt.appendChild(kt), i.theme.addTopTab(jt, vt.tab), vt.basicPane = kt)), vt.options.hidden ? vt.container.style.display = "none" : i.theme.setGridColumnSize(vt.container, 12), oe.appendChild(vt.container), vt.rowPane = kt;
+                    vt.tab || (i.basicPane === void 0 ? i.addRow(vt, jt, kt) : i.addRow(vt, jt, i.basicPane)), kt.id = i.getValidId(vt.tab_text.textContent), Jt ? (kt.appendChild(oe), xt.appendChild(kt), i.theme.addTopTab(jt, vt.tab)) : (dt.appendChild(oe), xt.childElementCount > 0 ? xt.firstChild.isObjOrArray && (kt.appendChild(dt), xt.insertBefore(kt, xt.firstChild), i.theme.insertBasicTopTab(vt.tab, jt), vt.basicPane = kt) : (kt.appendChild(dt), xt.appendChild(kt), i.theme.addTopTab(jt, vt.tab), vt.basicPane = kt)), vt.options.hidden ? vt.container.style.display = "none" : i.theme.setGridColumnSize(vt.container, 12), oe.appendChild(vt.container), vt.rowPane = kt;
                   }
                 }); this.tabPanesContainer.firstChild; ) this.tabPanesContainer.removeChild(this.tabPanesContainer.firstChild);
                 var It = this.tabs_holder.parentNode;
@@ -10495,7 +10495,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           })) : this.error_holder.style.display = "none"), this.options.table_row && (i.length ? this.theme.addTableRowError(this.container) : this.theme.removeTableRowError(this.container)), Object.values(this.editors).forEach(function(h) {
             h.showValidationErrors(c);
           });
-        } }]) && Jh(r.prototype, s), Object.defineProperty(r, "prototype", { writable: !1 }), r;
+        } }]) && Wh(r.prototype, s), Object.defineProperty(r, "prototype", { writable: !1 }), r;
         var r, s;
       }(F);
       function Mr(o) {
@@ -11256,8 +11256,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             for (var $ = 0; $ < this.radioGroup.length; $++) this.radioGroup[$].disabled = !0;
             this.ratingContainer.classList.add("readonly");
           }
-          var W = this.theme.getContainer();
-          W.appendChild(this.ratingContainer), this.input = W, this.control = this.theme.getFormControl(this.label, W, this.description, this.infoButton), this.container.appendChild(this.control), this.refreshValue();
+          var J = this.theme.getContainer();
+          J.appendChild(this.ratingContainer), this.input = J, this.control = this.theme.getFormControl(this.label, J, this.description, this.infoButton), this.container.appendChild(this.control), this.refreshValue();
         } }, { key: "enable", value: function() {
           if (!this.always_disabled) {
             for (var t = 0; t < this.radioGroup.length; t++) this.radioGroup[t].disabled = !1;
@@ -11283,12 +11283,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         } }]) && _d(r.prototype, s), Object.defineProperty(r, "prototype", { writable: !1 }), r;
         var r, s;
       }(lt);
-      function Wr(o) {
-        return Wr = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
+      function Jr(o) {
+        return Jr = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
           return typeof n;
         } : function(n) {
           return n && typeof Symbol == "function" && n.constructor === Symbol && n !== Symbol.prototype ? "symbol" : typeof n;
-        }, Wr(o);
+        }, Jr(o);
       }
       function kd(o, n) {
         for (var r = 0; r < n.length; r++) {
@@ -11298,20 +11298,20 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       }
       function xd(o) {
         var n = function(r, s) {
-          if (Wr(r) != "object" || !r) return r;
+          if (Jr(r) != "object" || !r) return r;
           var t = r[Symbol.toPrimitive];
           if (t !== void 0) {
             var e = t.call(r, "string");
-            if (Wr(e) != "object") return e;
+            if (Jr(e) != "object") return e;
             throw new TypeError("@@toPrimitive must return a primitive value.");
           }
           return String(r);
         }(o);
-        return Wr(n) == "symbol" ? n : n + "";
+        return Jr(n) == "symbol" ? n : n + "";
       }
       function Od(o, n, r) {
         return n = Vn(n), function(s, t) {
-          if (t && (Wr(t) === "object" || typeof t == "function")) return t;
+          if (t && (Jr(t) === "object" || typeof t == "function")) return t;
           if (t !== void 0) throw new TypeError("Derived constructors may only return object or undefined");
           return function(e) {
             if (e === void 0) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
@@ -11372,12 +11372,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         } }]) && kd(r.prototype, s), Object.defineProperty(r, "prototype", { writable: !1 }), r;
         var r, s;
       }(Ka);
-      function Jr(o) {
-        return Jr = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
+      function Wr(o) {
+        return Wr = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
           return typeof n;
         } : function(n) {
           return n && typeof Symbol == "function" && n.constructor === Symbol && n !== Symbol.prototype ? "symbol" : typeof n;
-        }, Jr(o);
+        }, Wr(o);
       }
       function Ed(o, n) {
         for (var r = 0; r < n.length; r++) {
@@ -11387,20 +11387,20 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       }
       function Sd(o) {
         var n = function(r, s) {
-          if (Jr(r) != "object" || !r) return r;
+          if (Wr(r) != "object" || !r) return r;
           var t = r[Symbol.toPrimitive];
           if (t !== void 0) {
             var e = t.call(r, "string");
-            if (Jr(e) != "object") return e;
+            if (Wr(e) != "object") return e;
             throw new TypeError("@@toPrimitive must return a primitive value.");
           }
           return String(r);
         }(o);
-        return Jr(n) == "symbol" ? n : n + "";
+        return Wr(n) == "symbol" ? n : n + "";
       }
       function Pd(o, n, r) {
         return n = Qe(n), function(s, t) {
-          if (t && (Jr(t) === "object" || typeof t == "function")) return t;
+          if (t && (Wr(t) === "object" || typeof t == "function")) return t;
           if (t !== void 0) throw new TypeError("Derived constructors may only return object or undefined");
           return function(e) {
             if (e === void 0) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
@@ -11498,7 +11498,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           }
         } }, { key: "refreshRowButtons", value: function() {
           var t = this, e = this.schema.minItems && this.schema.minItems >= this.rows.length, i = this.schema.maxItems && this.schema.maxItems <= this.rows.length, c = [];
-          this.rows.forEach(function($, W) {
+          this.rows.forEach(function($, J) {
             if ($.delete_button) {
               var X = !e;
               t.setButtonState($.delete_button, X), c.push(X);
@@ -11508,11 +11508,11 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
               t.setButtonState($.copy_button, dt), c.push(dt);
             }
             if ($.moveup_button) {
-              var jt = W !== 0;
+              var jt = J !== 0;
               t.setButtonState($.moveup_button, jt), c.push(jt);
             }
             if ($.movedown_button) {
-              var xt = W !== t.rows.length - 1;
+              var xt = J !== t.rows.length - 1;
               t.setButtonState($.movedown_button, xt), c.push(xt);
             }
           });
@@ -11552,8 +11552,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return c.classList.add("copy", "json-editor-btntype-copy"), c.setAttribute("data-i", t), c.addEventListener("click", function(b) {
             b.preventDefault(), b.stopPropagation();
             var k = 1 * b.currentTarget.getAttribute("data-i"), E = i.getValue(), I = E[k];
-            h.items.type === "string" && h.items.format === "uuid" ? I = A() : h.items.type === "object" && h.items.properties && E.forEach(function($, W) {
-              if (k === W) for (var X = 0, dt = Object.keys($); X < dt.length; X++) {
+            h.items.type === "string" && h.items.format === "uuid" ? I = A() : h.items.type === "object" && h.items.properties && E.forEach(function($, J) {
+              if (k === J) for (var X = 0, dt = Object.keys($); X < dt.length; X++) {
                 var jt = dt[X];
                 h.items.properties && h.items.properties[jt] && h.items.properties[jt].format === "uuid" && ((I = Object.assign({}, E[k]))[jt] = A());
               }
@@ -11816,7 +11816,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }, ds(o, n);
       }
       w(9868);
-      var to = { ace: Qt, array: et, arrayChoices: te, arraySelect2: Wi, arraySelectize: Bu, autocomplete: Mu, base64: qu, button: Ba, checkbox: Yu, choices: Ma, datetime: sh, describedBy: uh, enum: fh, hidden: vh, info: jh, integer: Ka, ip: Ah, jodit: Nh, multiple: qh, multiselect: ct, null: Wh, number: Wa, object: al, radio: Xh, sceditor: rd, select: gi, select2: ad, selectize: hd, signature: yd, simplemde: gd, starrating: yl, stepper: Cd, string: lt, table: Td, upload: function(o) {
+      var to = { ace: Qt, array: et, arrayChoices: te, arraySelect2: Ji, arraySelectize: Bu, autocomplete: Mu, base64: qu, button: Ba, checkbox: Yu, choices: Ma, datetime: sh, describedBy: uh, enum: fh, hidden: vh, info: jh, integer: Ka, ip: Ah, jodit: Nh, multiple: qh, multiselect: ct, null: Jh, number: Ja, object: al, radio: Xh, sceditor: rd, select: gi, select2: ad, selectize: hd, signature: yd, simplemde: gd, starrating: yl, stepper: Cd, string: lt, table: Td, upload: function(o) {
         function n() {
           return function(t, e) {
             if (!(t instanceof e)) throw new TypeError("Cannot call a class as a function");
@@ -12014,14 +12014,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           }(t) || function(i, c) {
             var h = i == null ? null : typeof Symbol < "u" && i[Symbol.iterator] || i["@@iterator"];
             if (h != null) {
-              var b, k, E, I, $ = [], W = !0, X = !1;
+              var b, k, E, I, $ = [], J = !0, X = !1;
               try {
-                if (E = (h = h.call(i)).next, c !== 0) for (; !(W = (b = E.call(h)).done) && ($.push(b.value), $.length !== c); W = !0) ;
+                if (E = (h = h.call(i)).next, c !== 0) for (; !(J = (b = E.call(h)).done) && ($.push(b.value), $.length !== c); J = !0) ;
               } catch (dt) {
                 X = !0, k = dt;
               } finally {
                 try {
-                  if (!W && h.return != null && (I = h.return(), Object(I) !== I)) return;
+                  if (!J && h.return != null && (I = h.return(), Object(I) !== I)) return;
                 } finally {
                   if (X) throw k;
                 }
@@ -12058,32 +12058,32 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         lr = function() {
           return n;
         };
-        var o, n = {}, r = Object.prototype, s = r.hasOwnProperty, t = Object.defineProperty || function(z, H, J) {
-          z[H] = J.value;
+        var o, n = {}, r = Object.prototype, s = r.hasOwnProperty, t = Object.defineProperty || function(z, H, W) {
+          z[H] = W.value;
         }, e = typeof Symbol == "function" ? Symbol : {}, i = e.iterator || "@@iterator", c = e.asyncIterator || "@@asyncIterator", h = e.toStringTag || "@@toStringTag";
-        function b(z, H, J) {
-          return Object.defineProperty(z, H, { value: J, enumerable: !0, configurable: !0, writable: !0 }), z[H];
+        function b(z, H, W) {
+          return Object.defineProperty(z, H, { value: W, enumerable: !0, configurable: !0, writable: !0 }), z[H];
         }
         try {
           b({}, "");
         } catch {
-          b = function(H, J, gt) {
-            return H[J] = gt;
+          b = function(H, W, gt) {
+            return H[W] = gt;
           };
         }
-        function k(z, H, J, gt) {
+        function k(z, H, W, gt) {
           var ot = H && H.prototype instanceof jt ? H : jt, At = Object.create(ot.prototype), Ut = new on(gt || []);
-          return t(At, "_invoke", { value: we(z, J, Ut) }), At;
+          return t(At, "_invoke", { value: we(z, W, Ut) }), At;
         }
-        function E(z, H, J) {
+        function E(z, H, W) {
           try {
-            return { type: "normal", arg: z.call(H, J) };
+            return { type: "normal", arg: z.call(H, W) };
           } catch (gt) {
             return { type: "throw", arg: gt };
           }
         }
         n.wrap = k;
-        var I = "suspendedStart", $ = "suspendedYield", W = "executing", X = "completed", dt = {};
+        var I = "suspendedStart", $ = "suspendedYield", J = "executing", X = "completed", dt = {};
         function jt() {
         }
         function xt() {
@@ -12097,26 +12097,26 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         var $t = Object.getPrototypeOf, vt = $t && $t($t(je([])));
         vt && vt !== r && s.call(vt, i) && (Vt = vt);
         var kt = It.prototype = jt.prototype = Object.create(Vt);
-        function Wt(z) {
+        function Jt(z) {
           ["next", "throw", "return"].forEach(function(H) {
-            b(z, H, function(J) {
-              return this._invoke(H, J);
+            b(z, H, function(W) {
+              return this._invoke(H, W);
             });
           });
         }
         function oe(z, H) {
-          function J(ot, At, Ut, se) {
+          function W(ot, At, Ut, se) {
             var ae = E(z[ot], z, At);
             if (ae.type !== "throw") {
-              var Te = ae.arg, We = Te.value;
-              return We && be(We) == "object" && s.call(We, "__await") ? H.resolve(We.__await).then(function(ke) {
-                J("next", ke, Ut, se);
+              var Te = ae.arg, Je = Te.value;
+              return Je && be(Je) == "object" && s.call(Je, "__await") ? H.resolve(Je.__await).then(function(ke) {
+                W("next", ke, Ut, se);
               }, function(ke) {
-                J("throw", ke, Ut, se);
-              }) : H.resolve(We).then(function(ke) {
+                W("throw", ke, Ut, se);
+              }) : H.resolve(Je).then(function(ke) {
                 Te.value = ke, Ut(Te);
               }, function(ke) {
-                return J("throw", ke, Ut, se);
+                return W("throw", ke, Ut, se);
               });
             }
             se(ae.arg);
@@ -12125,47 +12125,47 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           t(this, "_invoke", { value: function(ot, At) {
             function Ut() {
               return new H(function(se, ae) {
-                J(ot, At, se, ae);
+                W(ot, At, se, ae);
               });
             }
             return gt = gt ? gt.then(Ut, Ut) : Ut();
           } });
         }
-        function we(z, H, J) {
+        function we(z, H, W) {
           var gt = I;
           return function(ot, At) {
-            if (gt === W) throw Error("Generator is already running");
+            if (gt === J) throw Error("Generator is already running");
             if (gt === X) {
               if (ot === "throw") throw At;
               return { value: o, done: !0 };
             }
-            for (J.method = ot, J.arg = At; ; ) {
-              var Ut = J.delegate;
+            for (W.method = ot, W.arg = At; ; ) {
+              var Ut = W.delegate;
               if (Ut) {
-                var se = qn(Ut, J);
+                var se = qn(Ut, W);
                 if (se) {
                   if (se === dt) continue;
                   return se;
                 }
               }
-              if (J.method === "next") J.sent = J._sent = J.arg;
-              else if (J.method === "throw") {
-                if (gt === I) throw gt = X, J.arg;
-                J.dispatchException(J.arg);
-              } else J.method === "return" && J.abrupt("return", J.arg);
-              gt = W;
-              var ae = E(z, H, J);
+              if (W.method === "next") W.sent = W._sent = W.arg;
+              else if (W.method === "throw") {
+                if (gt === I) throw gt = X, W.arg;
+                W.dispatchException(W.arg);
+              } else W.method === "return" && W.abrupt("return", W.arg);
+              gt = J;
+              var ae = E(z, H, W);
               if (ae.type === "normal") {
-                if (gt = J.done ? X : $, ae.arg === dt) continue;
-                return { value: ae.arg, done: J.done };
+                if (gt = W.done ? X : $, ae.arg === dt) continue;
+                return { value: ae.arg, done: W.done };
               }
-              ae.type === "throw" && (gt = X, J.method = "throw", J.arg = ae.arg);
+              ae.type === "throw" && (gt = X, W.method = "throw", W.arg = ae.arg);
             }
           };
         }
         function qn(z, H) {
-          var J = H.method, gt = z.iterator[J];
-          if (gt === o) return H.delegate = null, J === "throw" && z.iterator.return && (H.method = "return", H.arg = o, qn(z, H), H.method === "throw") || J !== "return" && (H.method = "throw", H.arg = new TypeError("The iterator does not provide a '" + J + "' method")), dt;
+          var W = H.method, gt = z.iterator[W];
+          if (gt === o) return H.delegate = null, W === "throw" && z.iterator.return && (H.method = "return", H.arg = o, qn(z, H), H.method === "throw") || W !== "return" && (H.method = "throw", H.arg = new TypeError("The iterator does not provide a '" + W + "' method")), dt;
           var ot = E(gt, z.iterator, H.arg);
           if (ot.type === "throw") return H.method = "throw", H.arg = ot.arg, H.delegate = null, dt;
           var At = ot.arg;
@@ -12188,8 +12188,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             if (H) return H.call(z);
             if (typeof z.next == "function") return z;
             if (!isNaN(z.length)) {
-              var J = -1, gt = function ot() {
-                for (; ++J < z.length; ) if (s.call(z, J)) return ot.value = z[J], ot.done = !1, ot;
+              var W = -1, gt = function ot() {
+                for (; ++W < z.length; ) if (s.call(z, W)) return ot.value = z[W], ot.done = !1, ot;
                 return ot.value = o, ot.done = !0, ot;
               };
               return gt.next = gt;
@@ -12204,24 +12204,24 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return Object.setPrototypeOf ? Object.setPrototypeOf(z, It) : (z.__proto__ = It, b(z, h, "GeneratorFunction")), z.prototype = Object.create(kt), z;
         }, n.awrap = function(z) {
           return { __await: z };
-        }, Wt(oe.prototype), b(oe.prototype, c, function() {
+        }, Jt(oe.prototype), b(oe.prototype, c, function() {
           return this;
-        }), n.AsyncIterator = oe, n.async = function(z, H, J, gt, ot) {
+        }), n.AsyncIterator = oe, n.async = function(z, H, W, gt, ot) {
           ot === void 0 && (ot = Promise);
-          var At = new oe(k(z, H, J, gt), ot);
+          var At = new oe(k(z, H, W, gt), ot);
           return n.isGeneratorFunction(H) ? At : At.next().then(function(Ut) {
             return Ut.done ? Ut.value : At.next();
           });
-        }, Wt(kt), b(kt, h, "Generator"), b(kt, i, function() {
+        }, Jt(kt), b(kt, h, "Generator"), b(kt, i, function() {
           return this;
         }), b(kt, "toString", function() {
           return "[object Generator]";
         }), n.keys = function(z) {
-          var H = Object(z), J = [];
-          for (var gt in H) J.push(gt);
-          return J.reverse(), function ot() {
-            for (; J.length; ) {
-              var At = J.pop();
+          var H = Object(z), W = [];
+          for (var gt in H) W.push(gt);
+          return W.reverse(), function ot() {
+            for (; W.length; ) {
+              var At = W.pop();
               if (At in H) return ot.value = At, ot.done = !1, ot;
             }
             return ot.done = !0, ot;
@@ -12236,28 +12236,28 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }, dispatchException: function(z) {
           if (this.done) throw z;
           var H = this;
-          function J(ae, Te) {
+          function W(ae, Te) {
             return At.type = "throw", At.arg = z, H.next = ae, Te && (H.method = "next", H.arg = o), !!Te;
           }
           for (var gt = this.tryEntries.length - 1; gt >= 0; --gt) {
             var ot = this.tryEntries[gt], At = ot.completion;
-            if (ot.tryLoc === "root") return J("end");
+            if (ot.tryLoc === "root") return W("end");
             if (ot.tryLoc <= this.prev) {
               var Ut = s.call(ot, "catchLoc"), se = s.call(ot, "finallyLoc");
               if (Ut && se) {
-                if (this.prev < ot.catchLoc) return J(ot.catchLoc, !0);
-                if (this.prev < ot.finallyLoc) return J(ot.finallyLoc);
+                if (this.prev < ot.catchLoc) return W(ot.catchLoc, !0);
+                if (this.prev < ot.finallyLoc) return W(ot.finallyLoc);
               } else if (Ut) {
-                if (this.prev < ot.catchLoc) return J(ot.catchLoc, !0);
+                if (this.prev < ot.catchLoc) return W(ot.catchLoc, !0);
               } else {
                 if (!se) throw Error("try statement without catch or finally");
-                if (this.prev < ot.finallyLoc) return J(ot.finallyLoc);
+                if (this.prev < ot.finallyLoc) return W(ot.finallyLoc);
               }
             }
           }
         }, abrupt: function(z, H) {
-          for (var J = this.tryEntries.length - 1; J >= 0; --J) {
-            var gt = this.tryEntries[J];
+          for (var W = this.tryEntries.length - 1; W >= 0; --W) {
+            var gt = this.tryEntries[W];
             if (gt.tryLoc <= this.prev && s.call(gt, "finallyLoc") && this.prev < gt.finallyLoc) {
               var ot = gt;
               break;
@@ -12271,24 +12271,24 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return z.type === "break" || z.type === "continue" ? this.next = z.arg : z.type === "return" ? (this.rval = this.arg = z.arg, this.method = "return", this.next = "end") : z.type === "normal" && H && (this.next = H), dt;
         }, finish: function(z) {
           for (var H = this.tryEntries.length - 1; H >= 0; --H) {
-            var J = this.tryEntries[H];
-            if (J.finallyLoc === z) return this.complete(J.completion, J.afterLoc), Rt(J), dt;
+            var W = this.tryEntries[H];
+            if (W.finallyLoc === z) return this.complete(W.completion, W.afterLoc), Rt(W), dt;
           }
         }, catch: function(z) {
           for (var H = this.tryEntries.length - 1; H >= 0; --H) {
-            var J = this.tryEntries[H];
-            if (J.tryLoc === z) {
-              var gt = J.completion;
+            var W = this.tryEntries[H];
+            if (W.tryLoc === z) {
+              var gt = W.completion;
               if (gt.type === "throw") {
                 var ot = gt.arg;
-                Rt(J);
+                Rt(W);
               }
               return ot;
             }
           }
           throw Error("illegal catch attempt");
-        }, delegateYield: function(z, H, J) {
-          return this.delegate = { iterator: je(z), resultName: H, nextLoc: J }, this.method === "next" && (this.arg = o), dt;
+        }, delegateYield: function(z, H, W) {
+          return this.delegate = { iterator: je(z), resultName: H, nextLoc: W }, this.method === "next" && (this.arg = o), dt;
         } }, n;
       }
       function kl(o, n, r, s, t, e, i) {
@@ -12443,9 +12443,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           var I = E.$ref.startsWith("#") ? E.fetchUrl : "", $ = this._getRef(I, E);
           if (this.refs[$]) {
             if (e && x(this.refs[$], "allOf")) {
-              var W = this.refs[$].allOf;
-              Object.keys(W).forEach(function(X) {
-                W[X] = i.expandRefs(W[X], !0);
+              var J = this.refs[$].allOf;
+              Object.keys(J).forEach(function(X) {
+                J[X] = i.expandRefs(J[X], !0);
               });
             }
           } else console.warn("reference:'".concat($, "' not found!"));
@@ -12481,8 +12481,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         } }, { key: "_getExternalRefs", value: function(t, e) {
           var i = this, c = arguments.length > 2 && arguments[2] !== void 0 && arguments[2];
           c || this._manageRecursivePointer(t, e);
-          var h = {}, b = function(W) {
-            return Object.keys(W).forEach(function(X) {
+          var h = {}, b = function(J) {
+            return Object.keys(J).forEach(function(X) {
               h[X] = !0;
             });
           };
@@ -12492,10 +12492,10 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             var I = this.refs_prefix + this.refs_counter++, $ = I + E;
             t.$ref.substr(0, 1) === "#" || this.refs[t.$ref] || (h[k] = !0), this.refs_with_info[I] = { fetchUrl: e, $ref: k }, t.$ref = $;
           }
-          return Object.values(t).forEach(function(W) {
-            W && be(W) === "object" && (Array.isArray(W) ? Object.values(W).forEach(function(X) {
+          return Object.values(t).forEach(function(J) {
+            J && be(J) === "object" && (Array.isArray(J) ? Object.values(J).forEach(function(X) {
               X && be(X) === "object" && b(i._getExternalRefs(X, e, c));
-            }) : W.$ref && typeof W.$ref == "string" && W.$ref.startsWith("#") || b(i._getExternalRefs(W, e, c)));
+            }) : J.$ref && typeof J.$ref == "string" && J.$ref.startsWith("#") || b(i._getExternalRefs(J, e, c)));
           }), t.id && typeof t.id == "string" && t.id.substr(0, 4) === "urn:" ? this.refs[t.id] = t : t.$id && typeof t.$id == "string" && t.$id.substr(0, 4) === "urn:" && (this.refs[t.$id] = t), h;
         } }, { key: "_getFileBase", value: function(t) {
           if (!t) return "/";
@@ -12510,12 +12510,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         } }, { key: "_isUniformResourceName", value: function(t) {
           return t.substr(0, 4) === "urn:";
         } }, { key: "_asyncloadExternalRefs", value: (r = xl(lr().mark(function t(e, i, c) {
-          var h, b, k, E, I, $, W = this, X = arguments;
+          var h, b, k, E, I, $, J = this, X = arguments;
           return lr().wrap(function(dt) {
             for (; ; ) switch (dt.prev = dt.next) {
               case 0:
                 h = X.length > 3 && X[3] !== void 0 && X[3], b = this._getExternalRefs(e, i, h), k = 0, E = lr().mark(function jt() {
-                  var xt, It, Vt, $t, vt, kt, Wt, oe, we, qn, ai;
+                  var xt, It, Vt, $t, vt, kt, Jt, oe, we, qn, ai;
                   return lr().wrap(function(Rt) {
                     for (; ; ) switch (Rt.prev = Rt.next) {
                       case 0:
@@ -12525,17 +12525,17 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                         }
                         return Rt.abrupt("return", 0);
                       case 3:
-                        if (!W.refs[xt]) {
+                        if (!J.refs[xt]) {
                           Rt.next = 5;
                           break;
                         }
                         return Rt.abrupt("return", 0);
                       case 5:
-                        if (!W._isUniformResourceName(xt)) {
+                        if (!J._isUniformResourceName(xt)) {
                           Rt.next = 40;
                           break;
                         }
-                        if (W.refs[xt] = "loading", k++, It = W.options.urn_resolver, Vt = xt, typeof It == "function") {
+                        if (J.refs[xt] = "loading", k++, It = J.options.urn_resolver, Vt = xt, typeof It == "function") {
                           Rt.next = 13;
                           break;
                         }
@@ -12554,7 +12554,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                         }
                         throw new Error("External ref does not contain a valid schema - ".concat(Vt));
                       case 28:
-                        return W.refs[xt] = vt, Rt.next = 31, W._asyncloadExternalRefs(vt, xt, c);
+                        return J.refs[xt] = vt, Rt.next = 31, J._asyncloadExternalRefs(vt, xt, c);
                       case 31:
                         Rt.next = 37;
                         break;
@@ -12569,19 +12569,19 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                       case 39:
                         return Rt.abrupt("return", 0);
                       case 40:
-                        if (W.options.ajax) {
+                        if (J.options.ajax) {
                           Rt.next = 42;
                           break;
                         }
                         throw new Error("Must set ajax option to true to load external ref ".concat(xt));
                       case 42:
-                        if (k++, kt = W._joinUrl(xt, c), W.options.ajax_cache_responses && (oe = W.cacheGet(kt)) && (Wt = oe), Wt) {
+                        if (k++, kt = J._joinUrl(xt, c), J.options.ajax_cache_responses && (oe = J.cacheGet(kt)) && (Jt = oe), Jt) {
                           Rt.next = 61;
                           break;
                         }
                         return Rt.next = 48, new Promise(function(on) {
                           var je = new XMLHttpRequest();
-                          W.options.ajaxCredentials && (je.withCredentials = W.options.ajaxCredentials), je.overrideMimeType("application/json"), je.open("GET", kt, !0), je.onload = function() {
+                          J.options.ajaxCredentials && (je.withCredentials = J.options.ajaxCredentials), je.overrideMimeType("application/json"), je.open("GET", kt, !0), je.onload = function() {
                             on(je);
                           }, je.onerror = function(z) {
                             on(void 0);
@@ -12594,18 +12594,18 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
                         }
                         throw new Error("Failed to fetch ref via ajax - ".concat(xt));
                       case 51:
-                        Rt.prev = 51, Wt = JSON.parse(we.responseText), W.onSchemaLoaded({ schema: Wt, schemaUrl: kt }), W.options.ajax_cache_responses && W.cacheSet(kt, Wt), Rt.next = 61;
+                        Rt.prev = 51, Jt = JSON.parse(we.responseText), J.onSchemaLoaded({ schema: Jt, schemaUrl: kt }), J.options.ajax_cache_responses && J.cacheSet(kt, Jt), Rt.next = 61;
                         break;
                       case 57:
                         throw Rt.prev = 57, Rt.t2 = Rt.catch(51), console.log(Rt.t2), new Error("Failed to parse external ref ".concat(kt));
                       case 61:
-                        if (!(typeof Wt != "boolean" && be(Wt) !== "object" || Wt === null || Array.isArray(Wt))) {
+                        if (!(typeof Jt != "boolean" && be(Jt) !== "object" || Jt === null || Array.isArray(Jt))) {
                           Rt.next = 63;
                           break;
                         }
                         throw new Error("External ref does not contain a valid schema - ".concat(kt));
                       case 63:
-                        return W.refs[xt] = Wt, qn = W._getFileBaseFromFileLocation(kt), kt !== xt && (ai = kt.split("/"), kt = (xt.substr(0, 1) === "/" ? "/" : "") + ai.pop()), Rt.next = 68, W._asyncloadExternalRefs(Wt, kt, qn);
+                        return J.refs[xt] = Jt, qn = J._getFileBaseFromFileLocation(kt), kt !== xt && (ai = kt.split("/"), kt = (xt.substr(0, 1) === "/" ? "/" : "") + ai.pop()), Rt.next = 68, J._asyncloadExternalRefs(Jt, kt, qn);
                       case 68:
                       case "end":
                         return Rt.stop();
@@ -12654,12 +12654,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           };
           return Object.entries(t).forEach(function(b) {
             var k = cr(b, 2), E = k[0], I = k[1];
-            e[E] !== void 0 ? function($, W) {
+            e[E] !== void 0 ? function($, J) {
               (function(X, dt) {
                 return (X === "required" || X === "defaultProperties") && be(dt) === "object" && Array.isArray(dt);
-              })($, W) ? c[$] = W.concat(e[$]).reduce(function(X, dt) {
+              })($, J) ? c[$] = J.concat(e[$]).reduce(function(X, dt) {
                 return X.includes(dt) || X.push(dt), X;
-              }, []) : $ !== "type" || typeof W != "string" && !Array.isArray(W) ? be(W) !== "object" || Array.isArray(W) || W === null ? c[$] = W : c[$] = i.extendSchemas(W, e[$]) : h(W);
+              }, []) : $ !== "type" || typeof J != "string" && !Array.isArray(J) ? be(J) !== "object" || Array.isArray(J) || J === null ? c[$] = J : c[$] = i.extendSchemas(J, e[$]) : h(J);
             }(E, I) : c[E] = I;
           }), Object.entries(e).forEach(function(b) {
             var k = cr(b, 2), E = k[0], I = k[1];
@@ -12784,9 +12784,9 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }(o);
         return Ci(n) == "symbol" ? n : n + "";
       }
-      var Wd = { collapse: "", expand: "", delete: "", edit: "", add: "", cancel: "", save: "", moveup: "", movedown: "" }, mn = function() {
+      var Jd = { collapse: "", expand: "", delete: "", edit: "", add: "", cancel: "", save: "", moveup: "", movedown: "" }, mn = function() {
         return o = function r() {
-          var s = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : "", t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : Wd;
+          var s = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : "", t = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : Jd;
           (function(e, i) {
             if (!(e instanceof i)) throw new TypeError("Cannot call a class as a function");
           })(this, r), this.mapping = t, this.icon_prefix = s;
@@ -12820,7 +12820,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return n && typeof Symbol == "function" && n.constructor === Symbol && n !== Symbol.prototype ? "symbol" : typeof n;
         }, ys(o);
       }
-      function Jd(o, n, r) {
+      function Wd(o, n, r) {
         return n = eo(n), function(s, t) {
           if (t && (ys(t) === "object" || typeof t == "function")) return t;
           if (t !== void 0) throw new TypeError("Derived constructors may only return object or undefined");
@@ -12854,7 +12854,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         function n() {
           return function(s, t) {
             if (!(s instanceof t)) throw new TypeError("Cannot call a class as a function");
-          }(this, n), Jd(this, n, ["glyphicon glyphicon-", Kd]);
+          }(this, n), Wd(this, n, ["glyphicon glyphicon-", Kd]);
         }
         return function(s, t) {
           if (typeof t != "function" && t !== null) throw new TypeError("Super expression must either be null or a function");
@@ -13944,8 +13944,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           h.setAttribute("type", "button");
           var b = document.createElement("button");
           b.setAttribute("type", "button"), e.appendChild(i), e.appendChild(t), e.appendChild(c), i.appendChild(h), c.appendChild(b), e.classList.add("input-group"), i.classList.add("input-group-prepend"), c.classList.add("input-group-append"), h.classList.add("btn"), h.classList.add("btn-secondary"), h.classList.add("stepper-down"), b.classList.add("btn"), b.classList.add("btn-secondary"), b.classList.add("stepper-up"), t.getAttribute("readonly") && (h.setAttribute("disabled", !0), b.setAttribute("disabled", !0)), h.textContent = "-", b.textContent = "+";
-          var k = function($, W) {
-            $.value = Number(W || $.value), $.setAttribute("initialized", "1");
+          var k = function($, J) {
+            $.value = Number(J || $.value), $.setAttribute("initialized", "1");
           }, E = t.getAttribute("min"), I = t.getAttribute("max");
           return t.addEventListener("change", function() {
             t.getAttribute("initialized") || t.setAttribute("initialized", "1");
@@ -14616,15 +14616,15 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             if (e === void 0) throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
             return e;
           }(s);
-        }(o, Wl() ? Reflect.construct(n, r, fe(o).constructor) : n.apply(o, r));
+        }(o, Jl() ? Reflect.construct(n, r, fe(o).constructor) : n.apply(o, r));
       }
-      function Wl() {
+      function Jl() {
         try {
           var o = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function() {
           }));
         } catch {
         }
-        return (Wl = function() {
+        return (Jl = function() {
           return !!o;
         })();
       }
@@ -14651,7 +14651,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }, Fs(o, n);
       }
       Gl.rules = { ".je-upload-preview img": "float:left;margin:0%200.5rem%200.5rem%200;max-width:100%25;max-height:5rem", ".je-dropzone": "position:relative;margin:0.5rem%200;border:2px%20dashed%20black;width:100%25;height:60px;background:teal;transition:all%200.5s", ".je-dropzone:before": "position:absolute;content:attr(data-text);color:rgba(0%2C%200%2C%200%2C%200.6);left:50%25;top:50%25;transform:translate(-50%25%2C%20-50%25)", ".je-dropzone.valid-dropzone": "background:green", ".je-dropzone.invalid-dropzone": "background:red" };
-      var qp = { disable_theme_rules: !1, label_bold: !0, align_bottom: !1, object_indent: !1, object_border: !1, table_border: !1, table_zebrastyle: !1, input_size: "normal" }, Jl = function(o) {
+      var qp = { disable_theme_rules: !1, label_bold: !0, align_bottom: !1, object_indent: !1, object_border: !1, table_border: !1, table_zebrastyle: !1, input_size: "normal" }, Wl = function(o) {
         function n(t) {
           return function(e, i) {
             if (!(e instanceof i)) throw new TypeError("Cannot call a class as a function");
@@ -14879,12 +14879,12 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return r.__proto__ = s, r;
         }, Ds(o, n);
       }
-      Jl.rules = { "*": "--primary-color:%235755d9;--gray-color:%23bcc3ce;--light-color:%23fff", ".slider:focus": "box-shadow:none", "h4 > label + .btn-group": "margin-left:1rem", ".text-right > button": "margin-right:0%20!important", ".text-left > button": "margin-left:0%20!important", ".property-selector": "font-size:0.7rem;font-weight:normal;max-height:260px%20!important;width:395px%20!important", ".property-selector .form-checkbox": "margin:0", textarea: "width:100%25;min-height:2rem;resize:vertical", table: "border-collapse:collapse", ".table td": "padding:0.4rem%200.4rem", ".mr-5": "margin-right:1rem%20!important", "div[data-schematype]:not([data-schematype='object'])": "transition:0.5s", "div[data-schematype]:not([data-schematype='object']):hover": "background-color:%23eee", ".je-table-border td": "border:0.05rem%20solid%20%23dadee4%20!important", ".btn-info": "font-size:0.5rem;font-weight:bold;height:0.8rem;padding:0.15rem%200;line-height:0.8;margin:0.3rem%200%200.3rem%200.1rem", ".je-label + select": "min-width:5rem", ".je-label": "font-weight:600", ".btn-action.btn-info": "width:0.8rem", ".je-border": "border:0.05rem%20solid%20%23dadee4", ".je-panel": "padding:0.2rem;margin:0.2rem;background-color:rgba(218%2C%20222%2C%20228%2C%200.1)", ".je-panel-top": "padding:0.2rem;margin:0.2rem;background-color:rgba(218%2C%20222%2C%20228%2C%200.1)", ".required:after": "content:%22%20*%22;color:red;font:inherit", ".je-align-bottom": "margin-top:auto", ".je-desc": "font-size:smaller;margin:0.2rem%200", ".je-upload-preview img": "float:left;margin:0%200.5rem%200.5rem%200;max-width:100%25;max-height:5rem;border:3px%20solid%20white;box-shadow:0px%200px%208px%20rgba(0%2C%200%2C%200%2C%200.3);box-sizing:border-box", ".je-dropzone": "position:relative;margin:0.5rem%200;border:2px%20dashed%20black;width:100%25;height:60px;background:teal;transition:all%200.5s", ".je-dropzone:before": "position:absolute;content:attr(data-text);color:rgba(0%2C%200%2C%200%2C%200.6);left:50%25;top:50%25;transform:translate(-50%25%2C%20-50%25)", ".je-dropzone.valid-dropzone": "background:green", ".je-dropzone.invalid-dropzone": "background:red", ".columns .container.je-noindent": "padding-left:0;padding-right:0", ".selectize-control.multi .item": "background:var(--primary-color)%20!important", ".select2-container--default   .select2-selection--single   .select2-selection__arrow": "display:none", ".select2-container--default .select2-selection--single": "border:none", ".select2-container .select2-selection--single .select2-selection__rendered": "padding:0", ".select2-container .select2-search--inline .select2-search__field": "margin-top:0", ".select2-container--default.select2-container--focus   .select2-selection--multiple": "border:0.05rem%20solid%20var(--gray-color)", ".select2-container--default   .select2-selection--multiple   .select2-selection__choice": "margin:0.4rem%200.2rem%200.2rem%200;padding:2px%205px;background-color:var(--primary-color);color:var(--light-color)", ".select2-container--default .select2-search--inline .select2-search__field": "line-height:normal", ".choices": "margin-bottom:auto", ".choices__list--multiple .choices__item": "border:none;background-color:var(--primary-color);color:var(--light-color)", ".choices[data-type*='select-multiple'] .choices__button": "border-left:0.05rem%20solid%20%232826a6", ".choices__inner": "font-size:inherit;min-height:20px;padding:4px%207.5px%204px%203.75px", ".choices[data-type*='select-one'] .choices__inner": "padding-bottom:4px", ".choices__list--dropdown .choices__item": "font-size:inherit" };
-      var Wp = { disable_theme_rules: !1, label_bold: !1, object_panel_default: !0, object_indent: !0, object_border: !1, table_border: !1, table_hdiv: !1, table_zebrastyle: !1, input_size: "small", enable_compact: !1 }, Yl = function(o) {
+      Wl.rules = { "*": "--primary-color:%235755d9;--gray-color:%23bcc3ce;--light-color:%23fff", ".slider:focus": "box-shadow:none", "h4 > label + .btn-group": "margin-left:1rem", ".text-right > button": "margin-right:0%20!important", ".text-left > button": "margin-left:0%20!important", ".property-selector": "font-size:0.7rem;font-weight:normal;max-height:260px%20!important;width:395px%20!important", ".property-selector .form-checkbox": "margin:0", textarea: "width:100%25;min-height:2rem;resize:vertical", table: "border-collapse:collapse", ".table td": "padding:0.4rem%200.4rem", ".mr-5": "margin-right:1rem%20!important", "div[data-schematype]:not([data-schematype='object'])": "transition:0.5s", "div[data-schematype]:not([data-schematype='object']):hover": "background-color:%23eee", ".je-table-border td": "border:0.05rem%20solid%20%23dadee4%20!important", ".btn-info": "font-size:0.5rem;font-weight:bold;height:0.8rem;padding:0.15rem%200;line-height:0.8;margin:0.3rem%200%200.3rem%200.1rem", ".je-label + select": "min-width:5rem", ".je-label": "font-weight:600", ".btn-action.btn-info": "width:0.8rem", ".je-border": "border:0.05rem%20solid%20%23dadee4", ".je-panel": "padding:0.2rem;margin:0.2rem;background-color:rgba(218%2C%20222%2C%20228%2C%200.1)", ".je-panel-top": "padding:0.2rem;margin:0.2rem;background-color:rgba(218%2C%20222%2C%20228%2C%200.1)", ".required:after": "content:%22%20*%22;color:red;font:inherit", ".je-align-bottom": "margin-top:auto", ".je-desc": "font-size:smaller;margin:0.2rem%200", ".je-upload-preview img": "float:left;margin:0%200.5rem%200.5rem%200;max-width:100%25;max-height:5rem;border:3px%20solid%20white;box-shadow:0px%200px%208px%20rgba(0%2C%200%2C%200%2C%200.3);box-sizing:border-box", ".je-dropzone": "position:relative;margin:0.5rem%200;border:2px%20dashed%20black;width:100%25;height:60px;background:teal;transition:all%200.5s", ".je-dropzone:before": "position:absolute;content:attr(data-text);color:rgba(0%2C%200%2C%200%2C%200.6);left:50%25;top:50%25;transform:translate(-50%25%2C%20-50%25)", ".je-dropzone.valid-dropzone": "background:green", ".je-dropzone.invalid-dropzone": "background:red", ".columns .container.je-noindent": "padding-left:0;padding-right:0", ".selectize-control.multi .item": "background:var(--primary-color)%20!important", ".select2-container--default   .select2-selection--single   .select2-selection__arrow": "display:none", ".select2-container--default .select2-selection--single": "border:none", ".select2-container .select2-selection--single .select2-selection__rendered": "padding:0", ".select2-container .select2-search--inline .select2-search__field": "margin-top:0", ".select2-container--default.select2-container--focus   .select2-selection--multiple": "border:0.05rem%20solid%20var(--gray-color)", ".select2-container--default   .select2-selection--multiple   .select2-selection__choice": "margin:0.4rem%200.2rem%200.2rem%200;padding:2px%205px;background-color:var(--primary-color);color:var(--light-color)", ".select2-container--default .select2-search--inline .select2-search__field": "line-height:normal", ".choices": "margin-bottom:auto", ".choices__list--multiple .choices__item": "border:none;background-color:var(--primary-color);color:var(--light-color)", ".choices[data-type*='select-multiple'] .choices__button": "border-left:0.05rem%20solid%20%232826a6", ".choices__inner": "font-size:inherit;min-height:20px;padding:4px%207.5px%204px%203.75px", ".choices[data-type*='select-one'] .choices__inner": "padding-bottom:4px", ".choices__list--dropdown .choices__item": "font-size:inherit" };
+      var Jp = { disable_theme_rules: !1, label_bold: !1, object_panel_default: !0, object_indent: !0, object_border: !1, table_border: !1, table_hdiv: !1, table_zebrastyle: !1, input_size: "small", enable_compact: !1 }, Yl = function(o) {
         function n(t) {
           return function(e, i) {
             if (!(e instanceof i)) throw new TypeError("Cannot call a class as a function");
-          }(this, n), Gp(this, n, [t, Wp]);
+          }(this, n), Gp(this, n, [t, Jp]);
         }
         return function(t, e) {
           if (typeof e != "function" && e !== null) throw new TypeError("Super expression must either be null or a function");
@@ -15054,7 +15054,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         var r, s;
       }(bn);
       Yl.rules = { ".slider": "-webkit-appearance:none;-moz-appearance:none;appearance:none;background:transparent;display:block;border:none;height:1.2rem;width:100%25", ".slider:focus": "box-shadow:0%200%200%200%20rgba(87%2C%2085%2C%20217%2C%200.2);outline:none", ".slider.tooltip:not([data-tooltip])::after": "content:attr(value)", ".slider::-webkit-slider-thumb": "-webkit-appearance:none;background:%23f17405;border-radius:100%25;height:0.6rem;margin-top:-0.25rem;transition:transform%200.2s;width:0.6rem", ".slider:active::-webkit-slider-thumb": "transform:scale(1.25);outline:none", ".slider::-webkit-slider-runnable-track": "background:%23b2b4b6;border-radius:0.1rem;height:0.1rem;width:100%25", "a.tooltips": "position:relative;display:inline", "a.tooltips span": "position:absolute;white-space:nowrap;width:auto;padding-left:1rem;padding-right:1rem;color:%23ffffff;background:rgba(56%2C%2056%2C%2056%2C%200.85);height:1.5rem;line-height:1.5rem;text-align:center;visibility:hidden;border-radius:3px", "a.tooltips span:after": "content:%22%22;position:absolute;top:50%25;left:100%25;margin-top:-5px;width:0;height:0;border-left:5px%20solid%20rgba(56%2C%2056%2C%2056%2C%200.85);border-top:5px%20solid%20transparent;border-bottom:5px%20solid%20transparent", "a:hover.tooltips span": "visibility:visible;opacity:0.9;font-size:0.8rem;right:100%25;top:50%25;margin-top:-12px;margin-right:10px;z-index:999", ".json-editor-btntype-properties + div": "font-size:0.8rem;font-weight:normal", textarea: "width:100%25;min-height:2rem;resize:vertical", table: "width:100%25;border-collapse:collapse", ".table td": "padding:0rem%200rem", "div[data-schematype]:not([data-schematype='object'])": "transition:0.5s", "div[data-schematype]:not([data-schematype='object']):hover": "background-color:%23e6f4fe", "div[data-schemaid='root']": "position:relative;width:inherit;display:inherit;overflow-x:hidden;z-index:10", "select[multiple]": "height:auto", "select[multiple].from-select": "height:auto", ".je-table-zebra:nth-child(even)": "background-color:%23f2f2f2", ".je-table-border": "border:0.5px%20solid%20black", ".je-table-hdiv": "border-bottom:1px%20solid%20black", ".je-border": "border:0.05rem%20solid%20%233182ce", ".je-panel": "width:inherit;padding:0.2rem;margin:0.2rem;background-color:rgba(218%2C%20222%2C%20228%2C%200.1)", ".je-panel-top": "width:100%25;padding:0.2rem;margin:0.2rem;background-color:rgba(218%2C%20222%2C%20228%2C%200.1)", ".required:after": "content:%22%20*%22;color:red;font:inherit;font-weight:bold", ".je-desc": "font-size:smaller;margin:0.2rem%200", ".container-xl.je-noindent": "padding-left:0;padding-right:0", ".json-editor-btntype-add": "color:white;margin:0.3rem;padding:0.3rem%200.8rem;background-color:%234299e1;box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2);-webkit-box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2);-moz-box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2)", ".json-editor-btntype-deletelast": "color:white;margin:0.3rem;padding:0.3rem%200.8rem;background-color:%23e53e3e;box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2);-webkit-box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2);-moz-box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2)", ".json-editor-btntype-deleteall": "color:white;margin:0.3rem;padding:0.3rem%200.8rem;background-color:%23000000;box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2);-webkit-box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2);-moz-box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2)", ".json-editor-btn-save": "float:right;color:white;margin:0.3rem;padding:0.3rem%200.8rem;background-color:%232b6cb0;box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2);-webkit-box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2);-moz-box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2)", ".json-editor-btn-back": "color:white;margin:0.3rem;padding:0.3rem%200.8rem;background-color:%232b6cb0;box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2);-webkit-box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2);-moz-box-shadow:3px%203px%205px%201px%20rgba(4%2C%204%2C%204%2C%200.2)", ".json-editor-btntype-delete": "color:%23e53e3e;background-color:rgba(218%2C%20222%2C%20228%2C%200.1);margin:0.03rem;padding:0.1rem", ".json-editor-btntype-move": "color:%23000000;background-color:rgba(218%2C%20222%2C%20228%2C%200.1);margin:0.03rem;padding:0.1rem", ".json-editor-btn-collapse": "padding:0em%200.8rem;font-size:1.3rem;color:%23e53e3e;background-color:rgba(218%2C%20222%2C%20228%2C%200.1)", ".je-upload-preview img": "float:left;margin:0%200.5rem%200.5rem%200;max-width:100%25;max-height:5rem", ".je-dropzone": "position:relative;margin:0.5rem%200;border:2px%20dashed%20black;width:100%25;height:60px;background:teal;transition:all%200.5s", ".je-dropzone:before": "position:absolute;content:attr(data-text);color:rgba(0%2C%200%2C%200%2C%200.6);left:50%25;top:50%25;transform:translate(-50%25%2C%20-50%25)", ".je-dropzone.valid-dropzone": "background:green", ".je-dropzone.invalid-dropzone": "background:red", ".switch": "position:relative;display:inline-block;width:28px;height:16px;margin-right:10px", ".switch input": "opacity:0;width:0;height:0", ".switch-slider": "position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:%23ccc;transition:.1s;border-radius:34px", ".switch-slider:before": "position:absolute;content:%22%22;height:12px;width:12px;left:1px;top:2px;background-color:white;transition:.1s;border-radius:50%25", "input:checked + .switch-slider": "background-color:%232196F3", "input:focus + .switch-slider": "box-shadow:0%200%201px%20%232196F3", "input:checked + .switch-slider:before": "transform:translateX(12px)", "input:disabled + .switch-slider": "opacity:0.5" };
-      var Jp = { html: Nl, bootstrap3: Dl, bootstrap4: Vl, bootstrap5: zl, jqueryui: Ul, barebones: Gl, spectre: Jl, tailwind: Yl };
+      var Wp = { html: Nl, bootstrap3: Dl, bootstrap4: Vl, bootstrap5: zl, jqueryui: Ul, barebones: Gl, spectre: Wl, tailwind: Yl };
       const Kp = { ".table-responsive .autocomplete-result-list": "position:relative%20!important", ".je-float-right-linkholder": "float:right;margin-left:10px", ".je-modal": "background-color:white;border:1px%20solid%20black;box-shadow:3px%203px%20black;position:absolute;z-index:10", ".je-infobutton-icon": "font-size:16px;font-weight:bold;padding:0.25rem;position:relative;display:inline-block", ".je-infobutton-tooltip": "font-size:12px;font-weight:normal;font-family:sans-serif;visibility:hidden;background-color:rgba(50%2C%2050%2C%2050%2C%200.75);margin:0%200.25rem;color:%23fafafa;padding:0.5rem%201rem;border-radius:0.25rem;width:20rem;position:absolute", ".je-not-loaded": "pointer-events:none", ".je-header": "display:inline-block", ".je-upload-preview img": "float:left;margin:0%200.5rem%200.5rem%200;max-width:100%25;max-height:5rem", ".je-checkbox": "display:inline-block;width:auto", ".je-checkbox-control--compact": "display:inline-block;margin-right:1rem", ".je-radio": "display:inline-block;width:auto", ".je-radio-control--compact": "display:inline-block;margin-right:1rem", ".je-switcher": "background-color:transparent;display:inline-block;font-style:italic;font-weight:normal;height:auto;width:auto;margin-bottom:0;margin-left:5px;padding:0%200%200%203px", ".je-textarea": "width:100%25;height:300px;box-sizing:border-box", ".je-range-control": "text-align:center", ".je-indented-panel": "padding-left:10px;margin-left:10px;border-left:1px%20solid%20%23ccc", ".je-indented-panel--top": "padding-left:10px;margin-left:10px", ".je-tabholder": "float:left;width:130px", ".je-tabholder .content": "margin-left:120px", ".je-tabholder--top": "margin-left:10px", ".je-tabholder--clear": "clear:both", ".je-tab": "border:1px%20solid%20%23ccc;border-width:1px%200%201px%201px;text-align:center;line-height:30px;border-radius:5px;border-bottom-right-radius:0;border-top-right-radius:0;font-weight:bold;cursor:pointer", ".je-tab--top": "float:left;border:1px%20solid%20%23ccc;border-width:1px%201px%200px%201px;text-align:center;line-height:30px;border-radius:5px;padding-left:5px;padding-right:5px;border-bottom-right-radius:0;border-bottom-left-radius:0;font-weight:bold;cursor:pointer", ".je-block-link": "display:block", ".je-media": "width:100%25" };
       function fr(o) {
         return fr = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
@@ -15072,32 +15072,32 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         Vs = function() {
           return n;
         };
-        var o, n = {}, r = Object.prototype, s = r.hasOwnProperty, t = Object.defineProperty || function(z, H, J) {
-          z[H] = J.value;
+        var o, n = {}, r = Object.prototype, s = r.hasOwnProperty, t = Object.defineProperty || function(z, H, W) {
+          z[H] = W.value;
         }, e = typeof Symbol == "function" ? Symbol : {}, i = e.iterator || "@@iterator", c = e.asyncIterator || "@@asyncIterator", h = e.toStringTag || "@@toStringTag";
-        function b(z, H, J) {
-          return Object.defineProperty(z, H, { value: J, enumerable: !0, configurable: !0, writable: !0 }), z[H];
+        function b(z, H, W) {
+          return Object.defineProperty(z, H, { value: W, enumerable: !0, configurable: !0, writable: !0 }), z[H];
         }
         try {
           b({}, "");
         } catch {
-          b = function(H, J, gt) {
-            return H[J] = gt;
+          b = function(H, W, gt) {
+            return H[W] = gt;
           };
         }
-        function k(z, H, J, gt) {
+        function k(z, H, W, gt) {
           var ot = H && H.prototype instanceof jt ? H : jt, At = Object.create(ot.prototype), Ut = new on(gt || []);
-          return t(At, "_invoke", { value: we(z, J, Ut) }), At;
+          return t(At, "_invoke", { value: we(z, W, Ut) }), At;
         }
-        function E(z, H, J) {
+        function E(z, H, W) {
           try {
-            return { type: "normal", arg: z.call(H, J) };
+            return { type: "normal", arg: z.call(H, W) };
           } catch (gt) {
             return { type: "throw", arg: gt };
           }
         }
         n.wrap = k;
-        var I = "suspendedStart", $ = "suspendedYield", W = "executing", X = "completed", dt = {};
+        var I = "suspendedStart", $ = "suspendedYield", J = "executing", X = "completed", dt = {};
         function jt() {
         }
         function xt() {
@@ -15111,26 +15111,26 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         var $t = Object.getPrototypeOf, vt = $t && $t($t(je([])));
         vt && vt !== r && s.call(vt, i) && (Vt = vt);
         var kt = It.prototype = jt.prototype = Object.create(Vt);
-        function Wt(z) {
+        function Jt(z) {
           ["next", "throw", "return"].forEach(function(H) {
-            b(z, H, function(J) {
-              return this._invoke(H, J);
+            b(z, H, function(W) {
+              return this._invoke(H, W);
             });
           });
         }
         function oe(z, H) {
-          function J(ot, At, Ut, se) {
+          function W(ot, At, Ut, se) {
             var ae = E(z[ot], z, At);
             if (ae.type !== "throw") {
-              var Te = ae.arg, We = Te.value;
-              return We && fr(We) == "object" && s.call(We, "__await") ? H.resolve(We.__await).then(function(ke) {
-                J("next", ke, Ut, se);
+              var Te = ae.arg, Je = Te.value;
+              return Je && fr(Je) == "object" && s.call(Je, "__await") ? H.resolve(Je.__await).then(function(ke) {
+                W("next", ke, Ut, se);
               }, function(ke) {
-                J("throw", ke, Ut, se);
-              }) : H.resolve(We).then(function(ke) {
+                W("throw", ke, Ut, se);
+              }) : H.resolve(Je).then(function(ke) {
                 Te.value = ke, Ut(Te);
               }, function(ke) {
-                return J("throw", ke, Ut, se);
+                return W("throw", ke, Ut, se);
               });
             }
             se(ae.arg);
@@ -15139,47 +15139,47 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           t(this, "_invoke", { value: function(ot, At) {
             function Ut() {
               return new H(function(se, ae) {
-                J(ot, At, se, ae);
+                W(ot, At, se, ae);
               });
             }
             return gt = gt ? gt.then(Ut, Ut) : Ut();
           } });
         }
-        function we(z, H, J) {
+        function we(z, H, W) {
           var gt = I;
           return function(ot, At) {
-            if (gt === W) throw Error("Generator is already running");
+            if (gt === J) throw Error("Generator is already running");
             if (gt === X) {
               if (ot === "throw") throw At;
               return { value: o, done: !0 };
             }
-            for (J.method = ot, J.arg = At; ; ) {
-              var Ut = J.delegate;
+            for (W.method = ot, W.arg = At; ; ) {
+              var Ut = W.delegate;
               if (Ut) {
-                var se = qn(Ut, J);
+                var se = qn(Ut, W);
                 if (se) {
                   if (se === dt) continue;
                   return se;
                 }
               }
-              if (J.method === "next") J.sent = J._sent = J.arg;
-              else if (J.method === "throw") {
-                if (gt === I) throw gt = X, J.arg;
-                J.dispatchException(J.arg);
-              } else J.method === "return" && J.abrupt("return", J.arg);
-              gt = W;
-              var ae = E(z, H, J);
+              if (W.method === "next") W.sent = W._sent = W.arg;
+              else if (W.method === "throw") {
+                if (gt === I) throw gt = X, W.arg;
+                W.dispatchException(W.arg);
+              } else W.method === "return" && W.abrupt("return", W.arg);
+              gt = J;
+              var ae = E(z, H, W);
               if (ae.type === "normal") {
-                if (gt = J.done ? X : $, ae.arg === dt) continue;
-                return { value: ae.arg, done: J.done };
+                if (gt = W.done ? X : $, ae.arg === dt) continue;
+                return { value: ae.arg, done: W.done };
               }
-              ae.type === "throw" && (gt = X, J.method = "throw", J.arg = ae.arg);
+              ae.type === "throw" && (gt = X, W.method = "throw", W.arg = ae.arg);
             }
           };
         }
         function qn(z, H) {
-          var J = H.method, gt = z.iterator[J];
-          if (gt === o) return H.delegate = null, J === "throw" && z.iterator.return && (H.method = "return", H.arg = o, qn(z, H), H.method === "throw") || J !== "return" && (H.method = "throw", H.arg = new TypeError("The iterator does not provide a '" + J + "' method")), dt;
+          var W = H.method, gt = z.iterator[W];
+          if (gt === o) return H.delegate = null, W === "throw" && z.iterator.return && (H.method = "return", H.arg = o, qn(z, H), H.method === "throw") || W !== "return" && (H.method = "throw", H.arg = new TypeError("The iterator does not provide a '" + W + "' method")), dt;
           var ot = E(gt, z.iterator, H.arg);
           if (ot.type === "throw") return H.method = "throw", H.arg = ot.arg, H.delegate = null, dt;
           var At = ot.arg;
@@ -15202,8 +15202,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
             if (H) return H.call(z);
             if (typeof z.next == "function") return z;
             if (!isNaN(z.length)) {
-              var J = -1, gt = function ot() {
-                for (; ++J < z.length; ) if (s.call(z, J)) return ot.value = z[J], ot.done = !1, ot;
+              var W = -1, gt = function ot() {
+                for (; ++W < z.length; ) if (s.call(z, W)) return ot.value = z[W], ot.done = !1, ot;
                 return ot.value = o, ot.done = !0, ot;
               };
               return gt.next = gt;
@@ -15218,24 +15218,24 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return Object.setPrototypeOf ? Object.setPrototypeOf(z, It) : (z.__proto__ = It, b(z, h, "GeneratorFunction")), z.prototype = Object.create(kt), z;
         }, n.awrap = function(z) {
           return { __await: z };
-        }, Wt(oe.prototype), b(oe.prototype, c, function() {
+        }, Jt(oe.prototype), b(oe.prototype, c, function() {
           return this;
-        }), n.AsyncIterator = oe, n.async = function(z, H, J, gt, ot) {
+        }), n.AsyncIterator = oe, n.async = function(z, H, W, gt, ot) {
           ot === void 0 && (ot = Promise);
-          var At = new oe(k(z, H, J, gt), ot);
+          var At = new oe(k(z, H, W, gt), ot);
           return n.isGeneratorFunction(H) ? At : At.next().then(function(Ut) {
             return Ut.done ? Ut.value : At.next();
           });
-        }, Wt(kt), b(kt, h, "Generator"), b(kt, i, function() {
+        }, Jt(kt), b(kt, h, "Generator"), b(kt, i, function() {
           return this;
         }), b(kt, "toString", function() {
           return "[object Generator]";
         }), n.keys = function(z) {
-          var H = Object(z), J = [];
-          for (var gt in H) J.push(gt);
-          return J.reverse(), function ot() {
-            for (; J.length; ) {
-              var At = J.pop();
+          var H = Object(z), W = [];
+          for (var gt in H) W.push(gt);
+          return W.reverse(), function ot() {
+            for (; W.length; ) {
+              var At = W.pop();
               if (At in H) return ot.value = At, ot.done = !1, ot;
             }
             return ot.done = !0, ot;
@@ -15250,28 +15250,28 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         }, dispatchException: function(z) {
           if (this.done) throw z;
           var H = this;
-          function J(ae, Te) {
+          function W(ae, Te) {
             return At.type = "throw", At.arg = z, H.next = ae, Te && (H.method = "next", H.arg = o), !!Te;
           }
           for (var gt = this.tryEntries.length - 1; gt >= 0; --gt) {
             var ot = this.tryEntries[gt], At = ot.completion;
-            if (ot.tryLoc === "root") return J("end");
+            if (ot.tryLoc === "root") return W("end");
             if (ot.tryLoc <= this.prev) {
               var Ut = s.call(ot, "catchLoc"), se = s.call(ot, "finallyLoc");
               if (Ut && se) {
-                if (this.prev < ot.catchLoc) return J(ot.catchLoc, !0);
-                if (this.prev < ot.finallyLoc) return J(ot.finallyLoc);
+                if (this.prev < ot.catchLoc) return W(ot.catchLoc, !0);
+                if (this.prev < ot.finallyLoc) return W(ot.finallyLoc);
               } else if (Ut) {
-                if (this.prev < ot.catchLoc) return J(ot.catchLoc, !0);
+                if (this.prev < ot.catchLoc) return W(ot.catchLoc, !0);
               } else {
                 if (!se) throw Error("try statement without catch or finally");
-                if (this.prev < ot.finallyLoc) return J(ot.finallyLoc);
+                if (this.prev < ot.finallyLoc) return W(ot.finallyLoc);
               }
             }
           }
         }, abrupt: function(z, H) {
-          for (var J = this.tryEntries.length - 1; J >= 0; --J) {
-            var gt = this.tryEntries[J];
+          for (var W = this.tryEntries.length - 1; W >= 0; --W) {
+            var gt = this.tryEntries[W];
             if (gt.tryLoc <= this.prev && s.call(gt, "finallyLoc") && this.prev < gt.finallyLoc) {
               var ot = gt;
               break;
@@ -15285,24 +15285,24 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return z.type === "break" || z.type === "continue" ? this.next = z.arg : z.type === "return" ? (this.rval = this.arg = z.arg, this.method = "return", this.next = "end") : z.type === "normal" && H && (this.next = H), dt;
         }, finish: function(z) {
           for (var H = this.tryEntries.length - 1; H >= 0; --H) {
-            var J = this.tryEntries[H];
-            if (J.finallyLoc === z) return this.complete(J.completion, J.afterLoc), Rt(J), dt;
+            var W = this.tryEntries[H];
+            if (W.finallyLoc === z) return this.complete(W.completion, W.afterLoc), Rt(W), dt;
           }
         }, catch: function(z) {
           for (var H = this.tryEntries.length - 1; H >= 0; --H) {
-            var J = this.tryEntries[H];
-            if (J.tryLoc === z) {
-              var gt = J.completion;
+            var W = this.tryEntries[H];
+            if (W.tryLoc === z) {
+              var gt = W.completion;
               if (gt.type === "throw") {
                 var ot = gt.arg;
-                Rt(J);
+                Rt(W);
               }
               return ot;
             }
           }
           throw Error("illegal catch attempt");
-        }, delegateYield: function(z, H, J) {
-          return this.delegate = { iterator: je(z), resultName: H, nextLoc: J }, this.method === "next" && (this.arg = o), dt;
+        }, delegateYield: function(z, H, W) {
+          return this.delegate = { iterator: je(z), resultName: H, nextLoc: W }, this.method === "next" && (this.arg = o), dt;
         } }, n;
       }
       function Zl(o, n, r, s, t, e, i) {
@@ -15335,15 +15335,15 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
       var gn = function() {
         function o(e) {
           var i = this, c = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
-          if (function(W, X) {
-            if (!(W instanceof X)) throw new TypeError("Cannot call a class as a function");
+          if (function(J, X) {
+            if (!(J instanceof X)) throw new TypeError("Cannot call a class as a function");
           }(this, o), !(e instanceof Element)) throw new Error("element should be an instance of Element");
           this.element = e, this.options = v({}, o.defaults.options, c), this.ready = !1, this.copyClipboard = null, this.schema = this.options.schema, this.template = this.options.template, this.translate = this.options.translate || o.defaults.translate, this.translateProperty = this.options.translateProperty || o.defaults.translateProperty, this.uuid = 0, this.__data = {};
           var h = this.options.theme || o.defaults.theme, b = o.defaults.themes[h];
           if (!b) throw new Error("Unknown theme ".concat(h));
           this.element.setAttribute("data-theme", h), this.element.classList.add("je-not-loaded"), this.element.classList.remove("je-ready"), this.theme = new b(this);
-          var k = v(Kp, this.getEditorsRules()), E = function(W, X, dt) {
-            return dt ? i.addNewStyleRulesToShadowRoot(W, X, dt) : i.addNewStyleRules(W, X);
+          var k = v(Kp, this.getEditorsRules()), E = function(J, X, dt) {
+            return dt ? i.addNewStyleRulesToShadowRoot(J, X, dt) : i.addNewStyleRules(J, X);
           };
           if (!this.theme.options.disable_theme_rules) {
             var I = O(this.element);
@@ -15357,14 +15357,14 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           return Vs().wrap(function($) {
             for (; ; ) switch ($.prev = $.next) {
               case 0:
-                return i = document.location.origin + document.location.pathname.toString(), (c = new qd(this.options)).onSchemaLoaded = function(W) {
-                  I.trigger("schemaLoaded", W);
+                return i = document.location.origin + document.location.pathname.toString(), (c = new qd(this.options)).onSchemaLoaded = function(J) {
+                  I.trigger("schemaLoaded", J);
                 }, c.onAllSchemasLoaded = function() {
                   I.trigger("allSchemasLoaded");
-                }, this.expandSchema = function(W) {
-                  return c.expandSchema(W);
-                }, this.expandRefs = function(W, X) {
-                  return c.expandRefs(W, X);
+                }, this.expandSchema = function(J) {
+                  return c.expandSchema(J);
+                }, this.expandRefs = function(J, X) {
+                  return c.expandRefs(J, X);
                 }, h = document.location.toString(), $.next = 9, c.load(this.schema, i, h);
               case 9:
                 b = $.sent, k = this.options.custom_validators ? { custom_validators: this.options.custom_validators } : {}, this.validator = new tl(this, null, k, o.defaults), E = this.getEditorClass(b), this.root = this.createEditor(E, { jsoneditor: this, schema: b, required: !0, container: this.root_container }), this.root.preBuild(), this.root.build(), this.root.postBuild(), x(this.options, "startval") && this.root.setValue(this.options.startval), this.validation_results = this.validator.validate(this.root.getValue()), this.root.showValidationErrors(this.validation_results), this.ready = !0, this.element.classList.remove("je-not-loaded"), this.element.classList.add("je-ready"), window.requestAnimationFrame(function() {
@@ -15496,8 +15496,8 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
           }(k) || function(I, $) {
             if (I) {
               if (typeof I == "string") return Ms(I, $);
-              var W = Object.prototype.toString.call(I).slice(8, -1);
-              return W === "Object" && I.constructor && (W = I.constructor.name), W === "Map" || W === "Set" ? Array.from(I) : W === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(W) ? Ms(I, $) : void 0;
+              var J = Object.prototype.toString.call(I).slice(8, -1);
+              return J === "Object" && I.constructor && (J = I.constructor.name), J === "Map" || J === "Set" ? Array.from(I) : J === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(J) ? Ms(I, $) : void 0;
             }
           }(k) || function() {
             throw new TypeError(`Invalid attempt to spread non-iterable instance.
@@ -15511,7 +15511,7 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
         } }], r && Yp(n.prototype, r), Object.defineProperty(n, "prototype", { writable: !1 }), n;
         var n, r, s, t;
       }();
-      gn.defaults = ar, gn.AbstractEditor = F, gn.AbstractTheme = bn, gn.AbstractIconLib = mn, Object.assign(gn.defaults.themes, Jp), Object.assign(gn.defaults.editors, to), Object.assign(gn.defaults.templates, Ud), Object.assign(gn.defaults.iconlibs, bp);
+      gn.defaults = ar, gn.AbstractEditor = F, gn.AbstractTheme = bn, gn.AbstractIconLib = mn, Object.assign(gn.defaults.themes, Wp), Object.assign(gn.defaults.editors, to), Object.assign(gn.defaults.templates, Ud), Object.assign(gn.defaults.iconlibs, bp);
     })(), C;
   })());
 })(Tu);
@@ -15738,7 +15738,11 @@ const Bm = {
       });
     },
     setValue(l) {
-      console.debug("setValue: ", l), this.editor ? this.editor.setValue(l) : console.warn("Editor not initialized yet, skipping data update");
+      if (console.debug("setValue: ", l), this.editor) {
+        if (JSON.stringify(this.editor.getValue()) === JSON.stringify(l)) return;
+        this.editor.setValue(l);
+      } else
+        console.warn("Editor not initialized yet, skipping data update");
     },
     setOptions(l) {
       console.debug("setOptions: ", l), this.editor && this.editor.destroy(), this._options = { ...this._options, ...l }, this._applyCompactClass(), this.editor = new Be.JSONEditor(this.$el, this._prepareOptions(this._options)), this.$emit("ready", !1), this.init();
@@ -15787,6 +15791,11 @@ const Bm = {
       case_sensitive_property_search: !1,
       ...this.options
     }, this._applyCompactClass(), console.debug("Options: ", this._options), this.editor = new Be.JSONEditor(this.$el, this._prepareOptions(this._options)), console.debug("Editor: ", this.editor), this.init();
+    let l = null;
+    this.$el.addEventListener("input", (u) => {
+      const f = u.target;
+      !u.isTrusted || !f || !f.matches || f.matches("textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])") && (clearTimeout(l), l = setTimeout(() => f.dispatchEvent(new Event("change", { bubbles: !0 })), 150));
+    });
   },
   emits: ["onChange", "onReady"]
 }, Nm = {

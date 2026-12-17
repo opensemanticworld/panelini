@@ -1,6 +1,7 @@
 """Helpers of the OO-LD graph tool: meta-schemas, node ids, colours and label limits."""
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -48,12 +49,73 @@ def _load_meta_store() -> dict[str, dict]:
 _OOLD_META_STORE: dict[str, dict] = _load_meta_store()
 _OOLD_META_SCHEMA: dict = _OOLD_META_STORE[_OOLD_META_LATEST + "oold-meta-schema.json"]
 
+_NODE_LIGHTEN = 0.18  # share of white mixed into node background colours for label legibility
+
+
+def plain_copy(value: Any, memo: dict[int, Any] | None = None) -> Any:
+    """Deep copy of JSON-like data as plain dicts/lists, keeping shared sub-objects shared.
+
+    ``copy.deepcopy`` is no good for schemas that came out of a widget: values read back from the
+    browser are Bokeh ``PropertyValueDict``/``PropertyValueList`` objects that reference the document
+    and its event loop, which cannot be copied.
+    """
+    memo = {} if memo is None else memo
+    if id(value) in memo:
+        return memo[id(value)]
+    if isinstance(value, Mapping):
+        copied_dict: dict = {}
+        memo[id(value)] = copied_dict
+        copied_dict.update({k: plain_copy(v, memo) for k, v in value.items()})
+        return copied_dict
+    if isinstance(value, (list, tuple)):
+        copied_list: list = []
+        memo[id(value)] = copied_list
+        copied_list.extend(plain_copy(v, memo) for v in value)
+        return copied_list
+    return value
+
+
+def lighten_color(hex_color: str, amount: float = _NODE_LIGHTEN) -> str:
+    """Mix a ``#rrggbb`` colour with white; ``amount`` 0 keeps it, 1 gives white."""
+    h = hex_color.lstrip("#")
+    if len(h) != 6:
+        return hex_color
+    try:
+        channels = [int(h[i : i + 2], 16) for i in (0, 2, 4)]
+    except ValueError:
+        return hex_color
+    return "#" + "".join(f"{round(c + (255 - c) * amount):02x}" for c in channels)
+
+
 # ── Class-graph colour palette (shared with _build_class_graph) ────────────────
-_CLS_NODE_COLOR = "#9B59B6"  # purple  --LinkedBaseModel subclass
-_FIELD_NODE_COLOR = "#BDC3C7"  # silver  --field descriptor
-_ATTR_VAL_NODE_COLOR = "#F39C12"  # orange  --default / description / constraint values
+_CLS_NODE_COLOR = lighten_color("#9B59B6")  # purple  --LinkedBaseModel subclass
+_FIELD_NODE_COLOR = lighten_color("#BDC3C7")  # silver  --field descriptor
+_ATTR_VAL_NODE_COLOR = lighten_color("#F39C12")  # orange  --default / description / constraint values
 _ISA_EDGE_COLOR = "#e74c3c"  # red     --ExtendsSchema / SubClassOf / HasRange
 _HAS_TYPE_EDGE_COLOR = "#888888"  # gray    --HasSchemaType / HasRdfType
+
+# ── Default vis-network options for the OO-LD graph tool ───────────────────────
+# VisNetwork merges ``options`` shallowly per top-level key, so ``nodes`` repeats the
+# component's node defaults (size, font, shadow) next to the overrides: ellipses that only
+# get a border while selected.
+_DEFAULT_VIS_OPTIONS: dict = {
+    "nodes": {
+        "shape": "ellipse",
+        "size": 20,
+        "font": {"size": 14, "strokeWidth": 0, "strokeColor": "transparent"},
+        "borderWidth": 0,
+        "borderWidthSelected": 2,
+        "shadow": True,
+    },
+    # Edge labels stay horizontal instead of rotating along the edge. ``edges`` repeats the
+    # component's edge defaults for the same shallow-merge reason as ``nodes``.
+    "edges": {
+        "color": {"inherit": "to"},
+        "arrows": "to",
+        "font": {"size": 14, "align": "horizontal", "strokeWidth": 3, "strokeColor": "#ffffff"},
+        "smooth": {"type": "dynamic"},
+    },
+}
 
 _PRIMITIVES_OOLD = (str, int, float, bool, type(None), dict, list, tuple, set)
 _MAX_LABEL = 80

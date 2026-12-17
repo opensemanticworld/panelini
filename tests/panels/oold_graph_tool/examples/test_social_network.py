@@ -158,31 +158,19 @@ class TestHasTypeEdges:
 
 class TestFieldNodes:
     def test_field_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "field")) == 30
+        assert len(nodes_by_kind(tool, "field")) == 14
 
     def test_person_fields(self, tool):
         person_fields = {n["label"] for n in nodes_by_kind(tool, "field") if n["id"].startswith(PERSON_NID)}
-        assert {
-            "knows",
-            "id",
-            "body_weight",
-            "hobbies",
-            "type",
-            "profession",
-            "name",
-            "initialized_from",
-            "age",
-            "uuid",
-        } == person_fields
+        # only what Person defines itself: name, uuid, id, ... come from Entity
+        assert {"knows", "body_weight", "hobbies", "type", "profession", "age"} == person_fields
 
-    def test_hobby_has_inherited_fields(self, tool):
+    def test_hobby_defines_only_its_own_fields(self, tool):
         hobby_fields = {n["label"] for n in nodes_by_kind(tool, "field") if n["id"].startswith(HOBBY_NID)}
-        assert "type" in hobby_fields
-        assert "name" in hobby_fields
-        assert "uuid" in hobby_fields
+        assert hobby_fields == {"type"}  # name and uuid are inherited, not redefined
 
     def test_defines_property_count(self, tool):
-        assert len(edges_by_label(tool, "definesProperty")) == 30
+        assert len(edges_by_label(tool, "definesProperty")) == 14
 
 
 # =====================================================================
@@ -299,7 +287,7 @@ class TestLiteralNodes:
 
 class TestTypeNodes:
     def test_type_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "type")) == 30
+        assert len(nodes_by_kind(tool, "type")) == 14
 
     def test_age_type_integer(self, tool):
         n = node_by_id(tool, f"{PERSON_NID}#field_age#type")
@@ -323,7 +311,7 @@ class TestTypeNodes:
 
 class TestDefaultNodes:
     def test_default_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "default")) == 20
+        assert len(nodes_by_kind(tool, "default")) == 12
 
     def test_person_type_default(self, tool):
         n = node_by_id(tool, f"{PERSON_NID}#field_type#default")
@@ -343,7 +331,7 @@ class TestDefaultNodes:
 
 class TestDescriptionNodes:
     def test_description_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "description")) == 18
+        assert len(nodes_by_kind(tool, "description")) == 6
 
     def test_age_description(self, tool):
         n = node_by_id(tool, f"{PERSON_NID}#field_age#description")
@@ -395,7 +383,7 @@ class TestExpansionPolicy:
 
 class TestTotalCounts:
     def test_total_node_count(self, tool):
-        assert len(tool._full_visjs_nodes) == 137
+        assert len(tool._full_visjs_nodes) == 85
 
     def test_total_edge_count(self, tool):
-        assert len(tool._full_visjs_edges) == 166
+        assert len(tool._full_visjs_edges) == 114

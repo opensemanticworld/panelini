@@ -31,6 +31,16 @@ _COMPACT_CSS = """\
     line-height: 1.35;
     overflow-y: auto;
     overflow-x: hidden;
+    /* Room for the description tooltip (absolutely positioned below the focused field):
+       without it the tooltip is clipped by the scroll container and adds a scrollbar. */
+    padding-bottom: 24px;
+}
+
+/* The "select properties" modal is absolutely positioned below its button and would be
+   clipped by the scroll container (hidden behind the buttons underneath): while it is
+   open, make the wrapper tall enough to contain it. */
+.bootstrap-wrapper.je-compact:has(.je-modal:not([style*="display: none"])) {
+    min-height: 380px;
 }
 
 /* Inline label + input on one row, fixed proportions */

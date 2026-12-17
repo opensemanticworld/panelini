@@ -327,7 +327,8 @@ class GraphDetailTool:
                 "shape": {"type": "input"},
                 "color": {"type": "input"},
             },
-            width=700,
+            sizing_mode="stretch_width",
+            layout="fit_columns",
             height=min(400, 50 + len(node_ids) * 30),
         )
 
@@ -369,7 +370,8 @@ class GraphDetailTool:
                 "shape": {"type": "input"},
                 "color": {"type": "input"},
             },
-            width=700,
+            sizing_mode="stretch_width",
+            layout="fit_columns",
             height=100,
         )
 

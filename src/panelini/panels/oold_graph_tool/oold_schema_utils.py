@@ -250,13 +250,21 @@ class OOLDSchemaIntrospector:
             return False
         if target == "#":
             return True
-        return target in self.registry
+        return self.resolve_ref(target) is not None
 
     def resolve_ref(self, ref: str) -> dict | None:
-        """Look up a ``$ref`` string in the registry."""
+        """Look up a ``$ref`` string in the registry.
+
+        Local references such as ``#/$defs/IngredientContent`` (emitted by pydantic for nested
+        models) fall back to the registry entry named like the last path segment.
+        """
         if ref == "#":
             return None
-        return self.registry.get(ref)
+        if ref in self.registry:
+            return self.registry[ref]
+        if ref.startswith("#/"):
+            return self.registry.get(ref.rsplit("/", 1)[-1])
+        return None
 
     # ------------------------------------------------------------------
     # JSON-LD context analysis

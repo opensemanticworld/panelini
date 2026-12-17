@@ -156,20 +156,16 @@ class TestHasTypeEdges:
 
 class TestFieldNodes:
     def test_field_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "field")) == 46
+        assert len(nodes_by_kind(tool, "field")) == 20
 
-    def test_circle_fields_include_inherited(self, tool):
+    def test_circle_fields_are_its_own_only(self, tool):
+        """Inherited properties (dimensions, uuid, ...) are not defined by Circle and get no field node."""
         circle_fields = {n["label"] for n in nodes_by_kind(tool, "field") if n["id"].startswith(CIRCLE_NID)}
-        assert "radius" in circle_fields
-        assert "dimensions" in circle_fields
-        assert "type" in circle_fields
-        assert "uuid" in circle_fields
+        assert circle_fields == {"radius", "type"}  # type: overridden with its own default
 
     def test_rectangle_own_fields(self, tool):
         rect_fields = {n["label"] for n in nodes_by_kind(tool, "field") if n["id"].startswith(RECTANGLE_NID)}
-        assert "width" in rect_fields
-        assert "height" in rect_fields
-        assert "dimensions" in rect_fields
+        assert rect_fields == {"width", "height", "type"}
 
     def test_physical_object_mass(self, tool):
         n = node_by_id(tool, f"{PHYS_OBJ_NID}#field_mass")
@@ -177,7 +173,7 @@ class TestFieldNodes:
         assert n["label"] == "mass"
 
     def test_defines_property_count(self, tool):
-        assert len(edges_by_label(tool, "definesProperty")) == 46
+        assert len(edges_by_label(tool, "definesProperty")) == 20
 
 
 # =====================================================================
@@ -221,7 +217,7 @@ class TestConstraintNodes:
 
 class TestTypeNodes:
     def test_type_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "type")) == 46
+        assert len(nodes_by_kind(tool, "type")) == 20
 
     def test_radius_type_number(self, tool):
         n = node_by_id(tool, f"{CIRCLE_NID}#field_radius#type")
@@ -246,7 +242,7 @@ class TestTypeNodes:
 
 class TestDefaultNodes:
     def test_default_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "default")) == 32
+        assert len(nodes_by_kind(tool, "default")) == 18
 
     def test_radius_default(self, tool):
         n = node_by_id(tool, f"{CIRCLE_NID}#field_radius#default")
@@ -281,7 +277,7 @@ class TestDefaultNodes:
 
 class TestDescriptionNodes:
     def test_description_node_count(self, tool):
-        assert len(nodes_by_kind(tool, "description")) == 32
+        assert len(nodes_by_kind(tool, "description")) == 12
 
     def test_radius_description(self, tool):
         n = node_by_id(tool, f"{CIRCLE_NID}#field_radius#description")
@@ -420,7 +416,7 @@ class TestExpansionPolicy:
 
 class TestTotalCounts:
     def test_total_node_count(self, tool):
-        assert len(tool._full_visjs_nodes) == 199
+        assert len(tool._full_visjs_nodes) == 113
 
     def test_total_edge_count(self, tool):
-        assert len(tool._full_visjs_edges) == 207
+        assert len(tool._full_visjs_edges) == 121

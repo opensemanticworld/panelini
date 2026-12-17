@@ -82,6 +82,13 @@ Render nodes as remote images.
 A ring of fixed nodes plus free nodes (the rotation runs when you run it locally).
 :::
 
+:::{grid-item-card} Physics playground
+:link: physics_parameters
+:link-type: doc
+:img-top: /_static/media/visnetwork/physics_parameters_feature.png
+Widgets for every vis-network physics option, applied live to a recipe graph.
+:::
+
 :::{grid-item-card} File drop
 :link: drop_file
 :link-type: doc
@@ -118,6 +125,7 @@ hierarchy
 group_filtering
 images
 rotating_circles
+physics_parameters
 drop_file
 graph_detail_tool_2
 incremental_graph_demo

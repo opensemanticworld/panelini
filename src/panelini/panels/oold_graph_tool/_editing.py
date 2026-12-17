@@ -31,17 +31,21 @@ class EditingMixin:
 
     # ===== Schema helpers for the OO-LD editor =====
 
-    def _build_editor_schema(self: _tool.OOLDGraphDetailTool, entity_schema: dict) -> dict:
+    def _build_editor_schema(
+        self: _tool.OOLDGraphDetailTool, entity_schema: dict, _seen: frozenset[int] = frozenset()
+    ) -> dict:
         """Build a JSON Schema suitable for panelini JsonEditor from an OO-LD schema.
 
         Resolves inherited properties via allOf and strips OO-LD extensions
-        (@context, $ref to OO-LD IRIs, x-oold-*, defaultProperties).
+        (@context, $ref to OO-LD IRIs, x-oold-*, defaultProperties). List items that embed a
+        registered class are expanded to that class' editor schema (``_seen`` stops cycles).
         """
+        seen = _seen | {id(entity_schema)}
         props = self.introspector.get_properties(entity_schema)
         schema_props = {}
         required_names = []
         for name, info in props.items():
-            schema_props[name] = self._clean_prop_for_editor(info.raw_schema)
+            schema_props[name] = self._clean_prop_for_editor(info.raw_schema, seen)
             if info.required:
                 required_names.append(name)
         result: dict[str, Any] = {"type": "object", "properties": schema_props}
@@ -52,26 +56,51 @@ class EditingMixin:
             result["required"] = required_names
         return result
 
-    def _clean_prop_for_editor(self: _tool.OOLDGraphDetailTool, prop: dict) -> dict:
+    def _embedded_class_schema(
+        self: _tool.OOLDGraphDetailTool, prop: dict, items: dict, seen: frozenset[int]
+    ) -> dict | None:
+        """The registered class a list property embeds its items from, or None.
+
+        IRI references (``range``), unknown references and classes already being expanded
+        (a cycle) are not embedded.
+        """
+        ref = items.get("$ref")
+        if not isinstance(ref, str) or prop.get("x-oold-range") or prop.get("range"):
+            return None
+        if items.get("x-oold-range") or items.get("range"):
+            return None
+        target = self.introspector.resolve_ref(ref)
+        return target if target is not None and id(target) not in seen else None
+
+    def _clean_items_for_editor(self: _tool.OOLDGraphDetailTool, prop: dict, items: dict, seen: frozenset[int]) -> dict:
+        """Editor schema of a list property's items: the embedded class, or the items without OO-LD extensions."""
+        embedded = self._embedded_class_schema(prop, items, seen)
+        if embedded is not None:  # sub-objects: predefined keys instead of a bare object
+            return self._build_editor_schema(embedded, seen)
+        cleaned = {ik: iv for ik, iv in items.items() if ik != "$ref" and not ik.startswith(("x-oold-", "@"))}
+        if not cleaned.get("type"):
+            cleaned["type"] = "object"
+        return cleaned
+
+    def _clean_prop_for_editor(
+        self: _tool.OOLDGraphDetailTool, prop: dict, _seen: frozenset[int] = frozenset()
+    ) -> dict:
         """Strip OO-LD extensions and unresolvable $ref from a property schema."""
         result: dict[str, Any] = {}
         for k, v in prop.items():
             if k.startswith(("x-oold-", "@")) or k == "$ref":
                 continue
             if k == "items" and isinstance(v, dict):
-                cleaned = {ik: iv for ik, iv in v.items() if ik != "$ref" and not ik.startswith(("x-oold-", "@"))}
-                if not cleaned.get("type"):
-                    cleaned["type"] = "object"
-                result[k] = cleaned
+                result[k] = self._clean_items_for_editor(prop, v, _seen)
             elif k == "anyOf" and isinstance(v, list):
                 non_null = [b for b in v if not (isinstance(b, dict) and b.get("type") == "null")]
                 if len(non_null) == 1 and isinstance(non_null[0], dict):
-                    inner = self._clean_prop_for_editor(non_null[0])
+                    inner = self._clean_prop_for_editor(non_null[0], _seen)
                     for ik, iv in inner.items():
                         if ik not in result:
                             result[ik] = iv
                 else:
-                    result[k] = [self._clean_prop_for_editor(b) if isinstance(b, dict) else b for b in v]
+                    result[k] = [self._clean_prop_for_editor(b, _seen) if isinstance(b, dict) else b for b in v]
             else:
                 result[k] = v
         if "type" not in result and "anyOf" not in result:
@@ -355,8 +384,13 @@ class EditingMixin:
         entity.set(field_name, self._deserialize_property_value(entity, field_name, new_data.get(field_name)))
         self._full_sync_after_edit(replace_nodes=True)
 
-    def _apply_schema_text_changes(self: _tool.OOLDGraphDetailTool, node_id: str, new_schema: dict) -> None:
-        """Apply edited schema from the Text tab back to the registry and rebuild the graph."""
+    def _apply_schema_text_changes(
+        self: _tool.OOLDGraphDetailTool, node_id: str, new_schema: dict, show_details: bool = True
+    ) -> None:
+        """Apply edited schema from the Text tab back to the registry and rebuild the graph.
+
+        ``show_details=False`` keeps the current OO-LD Form content (e.g. a multi-node table).
+        """
         self._update_schema_in_registries(node_id, new_schema)
         self.introspector = OOLDSchemaIntrospector(self.schema_registry)
 
@@ -374,7 +408,8 @@ class EditingMixin:
 
         self.visnetwork_panel.nodes = list(self.visjs_nodes)
         self.visnetwork_panel.edges = list(self.visjs_edges)
-        self.show_node_details(node_id)
+        if show_details:
+            self.show_node_details(node_id)
 
     def _reveal_new_schema_nodes(self: _tool.OOLDGraphDetailTool, node_id: str, nodes_before: set[str]) -> None:
         """After a schema rebuild, reveal newly created class/field nodes and their edges."""
@@ -465,6 +500,10 @@ class EditingMixin:
         # Get entities
         selected_entities = [self.entity_dict[nid] for nid in node_ids if nid in self.entity_dict]
 
+        if not selected_entities and node_ids and all(self._parse_field_node_id(str(nid)) for nid in node_ids):
+            self._show_multi_field_editor([str(nid) for nid in node_ids])
+            return
+
         if not selected_entities:
             self.oold_detail_col.append(pn.pane.Markdown("*No entities found for selected nodes*"))
             return
@@ -484,15 +523,37 @@ class EditingMixin:
         for prop in common_props:
             editors[prop] = self._get_property_editor_config(selected_entities[0], prop)
 
+        self._append_comparison_tables(comp_df, editors, common_props, node_ids, "entity")
+
+    def _append_comparison_tables(
+        self: _tool.OOLDGraphDetailTool,
+        comp_df: pd.DataFrame,
+        editors: dict[str, Any],
+        columns: list[str],
+        node_ids: list[Any],
+        kind: str,
+    ) -> None:
+        """Add the comparison table, the set-all table and their Apply buttons to the OO-LD Form tab.
+
+        Args:
+            comp_df: one row per selected node; ``_iri`` holds the node id (hidden column)
+            editors: tabulator editors per column
+            columns: the editable value columns (those shown in the set-all table)
+            node_ids: the selected node ids, kept for the Apply callbacks
+            kind: ``"entity"`` (instance properties) or ``"field"`` (property definitions of classes)
+        """
+        noun = "properties" if kind == "field" else "entities"
+
         # Create comparison tabulator
         self.oold_detail_col.append(pn.pane.Markdown("#### Property Comparison Table"))
-        self.oold_detail_col.append(pn.pane.Markdown("*Edit cells to update individual entities*"))
+        self.oold_detail_col.append(pn.pane.Markdown(f"*Edit cells to update individual {noun}*"))
 
         self.oold_comparison_tabulator = pn.widgets.Tabulator(
             comp_df,
             editors=editors,
             hidden_columns=["_iri"],  # Hide IRI column
-            width=700,
+            sizing_mode="stretch_width",
+            layout="fit_columns",
             height=min(400, 50 + len(node_ids) * 30),
         )
         # Don't auto-apply edits - wait for button click
@@ -503,20 +564,24 @@ class EditingMixin:
             label="Apply Individual Changes", color="primary", width=200
         )
         self.multi_node_individual_apply_button.on_click(self._on_multi_node_individual_apply)
-        self.oold_detail_col.append(self.multi_node_individual_apply_button)
+        self.multi_node_individual_show_checkbox = self._show_in_graph_checkbox("individual")
+        self.oold_detail_col.append(
+            pn.Row(self.multi_node_individual_apply_button, self.multi_node_individual_show_checkbox)
+        )
 
         # Build set-all table
-        self.oold_detail_col.append(pn.pane.Markdown("#### Set Value for All Selected Entities"))
-        self.oold_detail_col.append(pn.pane.Markdown("*Edit cells to apply value to ALL selected entities*"))
+        self.oold_detail_col.append(pn.pane.Markdown(f"#### Set Value for All Selected {noun.capitalize()}"))
+        self.oold_detail_col.append(pn.pane.Markdown(f"*Edit cells to apply value to ALL selected {noun}*"))
 
         table_data = comp_df.to_dict("records")
-        set_all_row = self._build_set_all_row(table_data, common_props)
+        set_all_row = self._build_set_all_row(table_data, columns)
         set_all_df = pd.DataFrame([set_all_row])
 
         self.oold_set_all_tabulator = pn.widgets.Tabulator(
             set_all_df,
             editors=editors,
-            width=700,
+            sizing_mode="stretch_width",
+            layout="fit_columns",
             height=100,
         )
         # Don't auto-apply edits - wait for button click
@@ -525,13 +590,164 @@ class EditingMixin:
         # "Apply to All" button for the set-all table
         self.multi_node_apply_button = pn.widgets.Button(label="Apply to All", color="primary", width=150)
         self.multi_node_apply_button.on_click(self.on_multi_node_apply_changes)
-        self.oold_detail_col.append(self.multi_node_apply_button)
+        self.multi_node_show_checkbox = self._show_in_graph_checkbox("all")
+        self.oold_detail_col.append(pn.Row(self.multi_node_apply_button, self.multi_node_show_checkbox))
 
         # Store selected IDs for callbacks
         self._current_selected_node_ids = node_ids
+        self._multi_kind = kind
 
         # Always switch to OO-LD tab for multi-node selection
         self.detail_tabs.active = 2
+
+    def _show_in_graph_checkbox(self: _tool.OOLDGraphDetailTool, which: str) -> pn.widgets.Checkbox:
+        """Checkbox next to an apply button; its state survives the rebuild of the tables."""
+        checkbox = pn.widgets.Checkbox(name="Reveal Changes", value=self._show_in_graph[which], align="center")
+        checkbox.param.watch(lambda event: self._show_in_graph.__setitem__(which, event.new), "value")
+        return checkbox
+
+    # ===== Multi-node comparison of property (field) definitions =====
+
+    _STRING_SCHEMA_KEYS = frozenset({"title", "description", "format", "pattern", "$ref", "$id", "@id"})
+    _FIELD_TABLE_FIXED_COLUMNS = ("_iri", "class", "property")
+
+    def _field_property_data(self: _tool.OOLDGraphDetailTool, node_id: str) -> tuple[str, str, dict[str, Any]]:
+        """Return (class node id, field name, property sub-schema incl. its ``_context_entry``)."""
+        parsed = self._parse_field_node_id(node_id)
+        assert parsed is not None  # callers select field nodes only  # noqa: S101
+        cls_nid, field_name = parsed
+        schema = self._get_class_for_node_id(cls_nid)
+        assert schema is not None  # field nodes are removed with their class  # noqa: S101
+        data = dict(schema.get("properties", {}).get(field_name, {}))
+        ctx_entry = self._extract_context_entry(schema, field_name)
+        if ctx_entry is not None:
+            data["_context_entry"] = ctx_entry
+        return cls_nid, field_name, data
+
+    @staticmethod
+    def _serialize_schema_value(value: Any) -> Any:
+        """Table cell for a schema value: text as is, other values as JSON, missing as None."""
+        if value is None or isinstance(value, str):
+            return value
+        return json.dumps(value)
+
+    def _parse_schema_value(self: _tool.OOLDGraphDetailTool, key: str, text: Any, original: Any) -> Any:
+        """Convert a table cell back to a schema value.
+
+        Text stays text when the key holds text (or is a known text keyword like ``title``);
+        otherwise JSON is parsed, so ``"[]"`` becomes a list and ``"5"`` a number.
+        """
+        if not isinstance(text, str) or isinstance(original, str) or key in self._STRING_SCHEMA_KEYS:
+            return text
+        try:
+            return json.loads(text)
+        except ValueError:
+            return text
+
+    @staticmethod
+    def _is_blank_cell(value: Any) -> bool:
+        return value is None or value == "" or (isinstance(value, float) and math.isnan(value))
+
+    def _show_multi_field_editor(self: _tool.OOLDGraphDetailTool, node_ids: list[str]) -> None:
+        """Comparison and set-all tables for the property definitions of the selected field nodes."""
+        self.oold_detail_col.clear()
+        self.oold_detail_col.append(pn.pane.Markdown(f"### OO-LD Multi-Node Editor ({len(node_ids)} properties)"))
+
+        entries = []
+        for nid in node_ids:
+            cls_nid, field_name, data = self._field_property_data(nid)
+            class_name = self.introspector.get_type_name(self._get_class_for_node_id(cls_nid) or {})
+            entries.append((nid, class_name, field_name, data))
+
+        # Union of all keys: priority keys first, the rest sorted
+        keys = {key for *_, data in entries for key in data}
+        priority = [k for k in ("title", "type", "description", "default") if k in keys]
+        columns = priority + sorted(keys - set(priority))
+
+        rows = [
+            {
+                "_iri": nid,
+                "class": class_name,
+                "property": field_name,
+                **{key: self._serialize_schema_value(data.get(key)) for key in columns},
+            }
+            for nid, class_name, field_name, data in entries
+        ]
+        df = pd.DataFrame(
+            rows, columns=[*self._FIELD_TABLE_FIXED_COLUMNS, *columns], dtype=object
+        )  # ty: ignore[invalid-argument-type]
+        editors: dict[str, Any] = dict.fromkeys(self._FIELD_TABLE_FIXED_COLUMNS)
+        editors.update({key: {"type": "input"} for key in columns})
+        self._append_comparison_tables(df, editors, columns, node_ids, "field")
+
+    def _apply_field_edits(self: _tool.OOLDGraphDetailTool, edits: dict[str, dict[str, Any]]) -> list[str]:
+        """Write cell edits into the class schemas and rebuild each affected class once.
+        Returns the ids of the edited property nodes.
+
+        Args:
+            edits: field node id -> {schema key: new cell text, or None to remove the key}
+        """
+        changed_classes: dict[str, dict] = {}
+        for nid, key_edits in edits.items():
+            cls_nid, field_name, _data = self._field_property_data(nid)
+            schema = self._get_class_for_node_id(cls_nid)
+            assert schema is not None  # noqa: S101
+            prop = schema.setdefault("properties", {}).setdefault(field_name, {})
+            for key, text in key_edits.items():
+                if key == "_context_entry":
+                    if text is not None:
+                        self._set_context_entry(schema, field_name, self._parse_schema_value(key, text, {}))
+                elif text is None:
+                    prop.pop(key, None)
+                else:
+                    prop[key] = self._parse_schema_value(key, text, prop.get(key))
+            changed_classes[cls_nid] = schema
+        for cls_nid, schema in changed_classes.items():
+            self._apply_schema_text_changes(cls_nid, schema, show_details=False)
+        self.show_multi_node_editor(self._current_selected_node_ids)  # columns and cells follow the new schemas
+        return list(edits)
+
+    def _refresh_multi_field_editor(self: _tool.OOLDGraphDetailTool) -> None:
+        """After undo/redo: rebuild the property tables if they are shown, so stale cells cannot be re-applied."""
+        shown = self.oold_comparison_tabulator is not None and self.oold_comparison_tabulator in self.oold_detail_col
+        if self._multi_kind != "field" or not shown:
+            return
+        visible = {n["id"] for n in self.visnetwork_panel.nodes}
+        node_ids = [nid for nid in self._current_selected_node_ids if nid in visible and self._parse_field_node_id(nid)]
+        if node_ids:
+            self.show_multi_node_editor(node_ids)
+        else:  # the selected properties no longer exist
+            self.oold_detail_col.clear()
+
+    def _apply_field_comparison_table(self: _tool.OOLDGraphDetailTool) -> list[str]:
+        """Apply the individual edits of the comparison table to the selected property definitions."""
+        assert self.oold_comparison_tabulator is not None  # noqa: S101
+        edits: dict[str, dict[str, Any]] = {}
+        for _idx, row in self.oold_comparison_tabulator.value.iterrows():
+            _cls, _field, data = self._field_property_data(row["_iri"])
+            for key, cell in row.items():
+                if key in self._FIELD_TABLE_FIXED_COLUMNS:
+                    continue
+                current = self._serialize_schema_value(data.get(key))
+                if current == cell or (current is None and self._is_blank_cell(cell)):
+                    continue  # untouched; note a stored "" is blank too
+                if self._is_blank_cell(cell):  # the cell was cleared (there is a current value, see above)
+                    edits.setdefault(row["_iri"], {})[key] = None
+                else:
+                    edits.setdefault(row["_iri"], {})[key] = cell
+        return self._apply_field_edits(edits)
+
+    def _apply_field_set_all(self: _tool.OOLDGraphDetailTool) -> list[str]:
+        """Write every filled cell of the set-all row to all selected property definitions."""
+        assert self.oold_set_all_tabulator is not None  # noqa: S101
+        set_all_row = self.oold_set_all_tabulator.value.iloc[0]
+        edits: dict[str, dict[str, Any]] = {}
+        for key, cell in set_all_row.items():
+            if key in self._FIELD_TABLE_FIXED_COLUMNS or self._is_blank_cell(cell):
+                continue  # blank means: leave as is
+            for nid in self._current_selected_node_ids:
+                edits.setdefault(str(nid), {})[key] = cell
+        return self._apply_field_edits(edits)
 
     # ===== Property Introspection Helpers =====
 
@@ -670,6 +886,8 @@ class EditingMixin:
                 return value.strip().lower() in ("true", "1", "yes")
             return bool(value)
         elif base_type == "string":
+            if isinstance(value, dict):  # an embedded sub-object ($ref field), not text
+                return value
             if value == "" or value is None or _is_nan:
                 return None
             return str(value)
@@ -797,26 +1015,40 @@ class EditingMixin:
 
     # ===== Event Handlers =====
 
-    def _apply_comparison_table(self: _tool.OOLDGraphDetailTool) -> None:
+    def _apply_comparison_table(self: _tool.OOLDGraphDetailTool) -> list[tuple[str, str]]:
         """Apply individual edits from the comparison tabulator to entity data."""
         assert self.oold_comparison_tabulator is not None  # its Apply button belongs to it  # noqa: S101
         comparison_df = self.oold_comparison_tabulator.value
         # Rows are the selected entities (deleting one rebuilds the table), columns their common properties
+        changes: list[tuple[str, str]] = []
         for _idx, row in comparison_df.iterrows():
             entity = self.entity_dict[row["_iri"]]
             for col, value in row.items():
                 if col == "_iri":
                     continue
                 try:
+                    before = entity.get(col)
                     entity.set(col, self._deserialize_property_value(entity, col, value))
+                    if entity.get(col) != before:
+                        changes.append((row["_iri"], col))
                 except ValueError as e:  # e.g. "abc" for an integer; the other cells still update
                     print(f"  Warning: Could not update {row['_iri']}.{col}: {e}")
+        return changes
 
     def _on_multi_node_individual_apply(self: _tool.OOLDGraphDetailTool, event: Any) -> None:
         """Apply only individual edits from the comparison table to the graph."""
-        self._save_state()
-        self._apply_comparison_table()
-        self._full_sync_after_edit()
+        with self._undo_batch():
+            self._save_state()
+            show = self._show_in_graph["individual"]
+            if self._multi_kind == "field":
+                nodes = self._apply_field_comparison_table()
+                if show:
+                    self._reveal_changes([], nodes)
+                return
+            changes = self._apply_comparison_table()
+            self._full_sync_after_edit()
+            if show:
+                self._reveal_changes(changes, [])
 
     def on_multi_node_apply_changes(self: _tool.OOLDGraphDetailTool, event: Any) -> None:
         """Callback when 'Apply to All' button is clicked for multi-node editing.
@@ -826,20 +1058,35 @@ class EditingMixin:
         Args:
             event: Button click event
         """
-        self._save_state()
+        with self._undo_batch():
+            self._save_state()
+            self._apply_set_all(self._show_in_graph["all"])
+
+    def _apply_set_all(self: _tool.OOLDGraphDetailTool, show: bool) -> None:
+        if self._multi_kind == "field":
+            nodes = self._apply_field_set_all()
+            if show:
+                self._reveal_changes([], nodes)
+            return
 
         # The set-all table has exactly one row; empty cells mean "leave as is"
         assert self.oold_set_all_tabulator is not None  # its Apply button belongs to it  # noqa: S101
         set_all_row = self.oold_set_all_tabulator.value.iloc[0]
         # Selections may include class or literal nodes; only entities are edited
         entities = [self.entity_dict[nid] for nid in self._current_selected_node_ids if nid in self.entity_dict]
+        changes: list[tuple[str, str]] = []
         for col, value in set_all_row.items():
             if col == "_iri" or value is None or value == "":
                 continue
             for entity in entities:  # the table only lists properties common to all of them
                 try:
+                    before = entity.get(col)
                     entity.set(col, self._deserialize_property_value(entity, col, value))
+                    if entity.get(col) != before:
+                        changes.append((entity.get_iri(), col))
                 except ValueError as e:  # e.g. "abc" for an integer; the other entities still update
                     print(f"  Warning: Could not update {entity.get_iri()}.{col}: {e}")
 
         self._full_sync_after_edit()
+        if show:
+            self._reveal_changes(changes, [])

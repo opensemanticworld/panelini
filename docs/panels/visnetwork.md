@@ -144,7 +144,25 @@ graph = VisNetwork(
 )
 ```
 
+`options` is merged per top-level key (`physics`, `edges`, ...) into the component defaults: passing a `physics` dict replaces the whole default `physics` block, so start from the defaults below when you only want to change one value.
+
+### Default physics
+
+The defaults use the `barnesHut` solver, tuned so that graphs come to rest within a few seconds: `gravitationalConstant: -2000`, `centralGravity: 0.3`, `springLength: 120`, `springConstant: 0.152`, `damping: 0.2`, `avoidOverlap: 0.1`, an adaptive timestep of 0.5 and stabilization over 190 iterations, with dynamic smooth edges. The {doc}`physics playground <../examples/visnetwork/physics_parameters>` exposes every physics option as a widget and shows the resulting `options` dict.
+
 See the [vis-network documentation](https://visjs.github.io/vis-network/docs/network/) for all available options.
+
+## Context Menus
+
+Nodes and edges can carry a `callback_name_dict` (`{action_id: label}`) that defines their right-click menu. The `context_menu_callback(element_type, element_id, action_id)` is called when an entry is chosen. When the right-clicked element is part of a multi-selection (Ctrl+click), the menu lists the union of the selected elements' entries (entries that open a single-element form - `edit_value` and `create_*` - are left out), and `VisNetwork.context_menu_targets` holds the ids the action applies to:
+
+```python
+def on_menu(element_type: str, element_id, action_id: str):
+    for target in graph.context_menu_targets:  # the selection, or just [element_id]
+        print(action_id, target)
+
+graph = VisNetwork(nodes=nodes, edges=edges, context_menu_callback=on_menu)
+```
 
 ## API Reference
 

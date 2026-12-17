@@ -12,6 +12,7 @@ from panelini.panels.oold_graph_tool.entity_adapter import (
     register_pydantic_hierarchy,
 )
 from panelini.panels.oold_graph_tool.oold_graph_tool import Entity
+from panelini.panels.oold_graph_tool.oold_schema_utils import OOLDSchemaIntrospector
 
 CIRCLE_IRI = "https://example.com/circle"
 GEOMETRY_IRI = "https://example.com/geometry"
@@ -222,6 +223,25 @@ class TestRegisterHierarchy:
         assert registry["Circle"]["allOf"] == [{"$ref": GEOMETRY_IRI}]
         assert registry["Geometry"]["allOf"] == [{"$ref": Entity.get_cls_iri()}]
 
+    def test_children_only_keep_the_properties_they_define(self):
+        """export_schema() lists inherited fields too; OO-LD schemas inherit them through allOf instead."""
+        registry: dict[str, dict] = {}
+        register_pydantic_hierarchy(Circle, registry)
+        entity_props = set(registry["Entity"]["properties"])
+        assert {"uuid", "name", "type"} <= entity_props  # the root defines them
+        assert set(registry["Geometry"]["properties"]) == {"dimensions", "type"}  # nothing inherited is repeated
+        assert not {"uuid", "name", "id"} & set(registry["Circle"]["properties"])
+        assert "radius" in registry["Circle"]["properties"]
+        # an override (here the default of ``type``) is not a repetition and stays
+        assert registry["Circle"]["properties"]["type"] != registry["Entity"]["properties"]["type"]
+
+    def test_inherited_properties_stay_available_through_the_introspector(self):
+        registry: dict[str, dict] = {}
+        register_pydantic_hierarchy(Circle, registry)
+        introspector = OOLDSchemaIntrospector(registry)
+        assert {"radius", "uuid", "name", "type"} <= set(introspector.get_properties(registry["Circle"]))
+        assert "uuid" not in introspector.get_own_properties(registry["Circle"])
+
     def test_registered_schema_is_kept_and_enriched(self):
         existing = {"title": "Geometry", "iri": GEOMETRY_IRI, "type": "object", "properties": {}}
         registry = {"Geometry": existing}
@@ -273,3 +293,19 @@ class TestEntityAdapter:
     def test_repr_names_type_iri_and_name(self):
         entity = EntityAdapter({"id": "https://example.com/a", "name": "A"}, {}, "Thing")
         assert repr(entity) == "EntityAdapter('Thing', iri='https://example.com/a', name='A')"
+
+
+def test_inherited_properties_ignore_unknown_parents_and_cycles():
+    from panelini.panels.oold_graph_tool.entity_adapter import _drop_inherited_properties, _merged_properties
+
+    a = {
+        "$id": "a",
+        "allOf": [{"$ref": "b"}, {"$ref": "unknown"}, "not-a-dict"],
+        "properties": {"x": {"type": "string"}},
+    }
+    b = {"$id": "b", "allOf": [{"$ref": "a"}], "properties": {"y": {"type": "string"}, "x": {"type": "string"}}}
+    registry = {"a": a, "b": b}
+
+    assert set(_merged_properties(a, registry)) == {"x", "y"}  # the cycle a -> b -> a ends
+    _drop_inherited_properties(a, registry)
+    assert a["properties"] == {}  # x repeats b's definition

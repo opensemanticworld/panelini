@@ -2,6 +2,7 @@
 
 import copy
 import json
+import threading
 import uuid
 from typing import Any
 
@@ -161,6 +162,71 @@ class TestUndoHistory:
         assert tool.entity_dict[disk].get("radius") == 0.3
 
 
+class TestSchemaUndo:
+    """Edits of class schemas (properties, classes) are part of the undo history."""
+
+    @pytest.fixture
+    def tool(self):
+        """A circle tool on its own copies of the schemas, so the edits do not leak into other tests."""
+        schemas = [copy.deepcopy(s) for s in (ENTITY_SCHEMA, GEOMETRY_SCHEMA, CIRCLE_SCHEMA)]
+        config = OOLDGraphConfig(
+            uuid=str(uuid.uuid4()),
+            name="t",
+            entity_list=[_make_entity("Disk", CIRCLE_IRI, radius=0.3)],  # ty: ignore[invalid-argument-type]
+            entity_types=schemas,
+        )
+        tool = OOLDGraphDetailTool(config=config)
+        tool.build_panel()
+        return tool
+
+    @staticmethod
+    def _radius(tool) -> dict:
+        return tool._get_class_for_node_id(CIRCLE_IRI)["properties"]["radius"]
+
+    def test_a_property_edit_can_be_undone_and_redone(self, tool):
+        tool.show_node_details(RADIUS_FIELD)
+        _apply_form(tool, dict(tool.current_node_oold_editor.value, description="Edited"))
+        assert self._radius(tool)["description"] == "Edited"
+
+        tool.undo()
+        assert self._radius(tool).get("description") != "Edited"
+
+        tool.redo()
+        assert self._radius(tool)["description"] == "Edited"
+
+    def test_schemas_that_came_from_a_widget_are_snapshotted(self, tool):
+        """Values read back from the browser are Bokeh property containers that reference the document."""
+
+        class _WidgetDict(dict):
+            def __init__(self, *args):
+                super().__init__(*args)
+                self.owner = threading.Lock()  # like the document/event loop: cannot be deep-copied
+
+        schema = _WidgetDict(_make_entity("Gizmo", CIRCLE_IRI))  # ty: ignore[invalid-argument-type]
+        schema.update({"$id": "https://example.com/gizmo", "title": "Gizmo", "properties": _WidgetDict()})
+        tool.schema_registry["Gizmo"] = tool.entity_types["Gizmo"] = schema
+
+        tool._save_state()
+        snapshot = tool.undo_stack[-1]
+
+        assert snapshot["entity_types"]["Gizmo"]["title"] == "Gizmo"
+        assert type(snapshot["entity_types"]["Gizmo"]) is dict
+        assert snapshot["entity_types"]["Gizmo"] is snapshot["schema_registry"]["Gizmo"]  # still shared
+
+    def test_entities_follow_the_restored_schema(self, tool):
+        disk = tool.entity_list[0].get_iri()
+        tool.show_node_details(RADIUS_FIELD)
+        _apply_form(tool, dict(tool.current_node_oold_editor.value, description="Edited"))
+
+        tool.undo()
+
+        assert tool.entity_dict[disk].schema is tool._get_class_for_node_id(CIRCLE_IRI)  # bound to the live schema
+        assert tool.schema_registry[CIRCLE_IRI] is tool._get_class_for_node_id(
+            CIRCLE_IRI
+        )  # and shared with the registry
+        assert tool.introspector.registry is tool.schema_registry
+
+
 class TestBackgroundClick:
     def test_clicking_the_canvas_opens_the_visualization_config(self, physics):
         tool = physics["tool"]
@@ -183,6 +249,34 @@ class TestEditorSchema:
         tool = physics["tool"]
         prop = {"description": "outer", "anyOf": [{"type": "string", "description": "inner"}, {"type": "null"}]}
         assert tool._clean_prop_for_editor(prop) == {"description": "outer", "type": "string"}
+
+    @pytest.mark.parametrize("recipe", ["pydantic_recipe", "json_recipe"])
+    def test_embedded_list_items_get_the_keys_of_their_class(self, recipe, request):
+        """``ingredients: list[IngredientContent]`` must offer the ingredient's properties, not a bare object."""
+        tool = request.getfixturevalue(recipe)["tool"]
+        cake_class = next(s for s in tool.entity_types.values() if s.get("title") == "CookingProcessDocumentation")
+
+        items = tool._build_editor_schema(cake_class)["properties"]["ingredients"]["items"]
+
+        assert items["type"] == "object"
+        assert {"name", "planned_mass_grams", "actual_mass_grams"} <= set(items["properties"])
+        assert "uuid" in items["required"]
+
+    def test_references_and_cycles_are_not_expanded(self, physics):
+        tool = physics["tool"]
+        node = {"$id": "https://example.com/node", "title": "Node", "type": "object"}
+        node["properties"] = {
+            "children": {"type": "array", "items": {"$ref": node["$id"]}},  # a class containing itself
+            "known": {"type": "array", "items": {"$ref": node["$id"], "x-oold-range": node["$id"]}},  # IRIs
+            "unknown": {"type": "array", "items": {"$ref": "https://example.com/missing"}},
+        }
+        tool.schema_registry[node["$id"]] = node
+
+        props = tool._build_editor_schema(node)["properties"]
+
+        assert props["children"]["items"] == {"type": "object"}
+        assert props["known"]["items"] == {"type": "object"}
+        assert props["unknown"]["items"] == {"type": "object"}
 
 
 class TestOoldForm:
@@ -322,3 +416,18 @@ class TestClassDelete:
 
         assert not any(n["id"].startswith(f"{CIRCLE_IRI}#") for n in tool._full_visjs_nodes)
         assert GEOMETRY_SCHEMA["$id"] in {n["id"] for n in tool._full_visjs_nodes}
+
+
+def test_undo_batches_nest_into_one_undo_step():
+    tool = OOLDGraphDetailTool(
+        config=OOLDGraphConfig(uuid=str(uuid.uuid4()), name="t", entity_list=[], entity_types=[])
+    )
+    tool.build_panel()
+    with tool._undo_batch():
+        tool._save_state()
+        with tool._undo_batch():  # an inner batch does not start a new step
+            tool._save_state()
+        tool._save_state()
+    assert len(tool.undo_stack) == 1
+    tool._save_state()
+    assert len(tool.undo_stack) == 2

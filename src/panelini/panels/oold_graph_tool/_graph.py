@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 from oold.model import LinkedBaseModel
@@ -32,6 +33,7 @@ from panelini.panels.oold_graph_tool.utils import (
     _FIELD_NODE_COLOR,
     _HAS_TYPE_EDGE_COLOR,
     _ISA_EDGE_COLOR,
+    _SKIP_FIELDS,
     _cls_node_id,
     _truncate,
 )
@@ -488,7 +490,40 @@ class GraphMixin:
                     node["label"] = entity.name
                     break
 
-    def _full_sync_after_edit(self: _tool.OOLDGraphDetailTool, replace_nodes: bool = False) -> None:
+    def _link_embedded_subobjects(self: _tool.OOLDGraphDetailTool) -> None:
+        """Make registered sub-object entities and the values embedded in their parents one and the same dict.
+
+        The parent's embedded value is the source of truth: when a parent was edited (its form replaces the
+        embedded dicts), the registered sub-object takes over the new content, keeping its own dict so edits
+        of the sub-object node reach the parent in place.
+        """
+        for entity in list(self.entity_list):
+            self._link_subobjects_of(entity)
+
+    def _link_subobjects_of(self: _tool.OOLDGraphDetailTool, entity: EntityAdapter) -> None:
+        for field_name, prop_info in self.introspector.get_properties(entity.schema).items():
+            value = entity.get(field_name)
+            if field_name in _SKIP_FIELDS or prop_info.range or not prop_info.ref or not value:
+                continue  # only embedded sub-objects
+            items = value if isinstance(value, list) else [value]
+            for index, item in enumerate(items):
+                sub = self.entity_dict.get(item.get("id") or item.get("@id", "")) if isinstance(item, dict) else None
+                if sub is None or sub is entity:
+                    continue
+                if sub.data is not item:
+                    sub.data.clear()
+                    sub.data.update(item)
+                    if isinstance(value, list):
+                        value[index] = sub.data
+                    else:
+                        entity.set(field_name, sub.data)
+                self._link_subobjects_of(sub)
+
+    def _full_sync_after_edit(
+        self: _tool.OOLDGraphDetailTool,
+        replace_nodes: bool = False,
+        reveal_edge: Callable[[tuple], bool] | None = None,
+    ) -> None:
         """Perform full sync of all data structures after entity edit.
 
         Ensures consistency between LinkedBaseModel instances, RDF graph,
@@ -498,9 +533,12 @@ class GraphMixin:
             replace_nodes: When True, replace the entire node list (removes stale nodes
                 such as old literal nodes). When False, use update_nodes to preserve
                 positions for entity edits where no nodes are added/removed.
+            reveal_edge: Optional filter on the ``(from, to, label)`` keys of new edges between
+                visible nodes. Only edges it accepts are revealed; by default all of them are.
         """
         # Values (and entities) changed: rediscover the mappable properties next time the tab is shown
         self._available_properties = None
+        self._link_embedded_subobjects()
 
         # Snapshot edge keys before rebuild so we can detect genuinely new edges
         old_edge_keys: set[tuple] | None = None
@@ -519,7 +557,12 @@ class GraphMixin:
             visible = self._visible_node_ids or {n["id"] for n in self._full_visjs_nodes}
             for e in self._full_visjs_edges:
                 key = (e.get("from", ""), e.get("to", ""), e.get("label", ""))
-                if key not in old_edge_keys and e.get("from") in visible and e.get("to") in visible:
+                if (
+                    key not in old_edge_keys
+                    and e.get("from") in visible
+                    and e.get("to") in visible
+                    and (reveal_edge is None or reveal_edge(key))
+                ):
                     vis_edges.add(key)
             self._apply_visibility_filter_inplace()
 

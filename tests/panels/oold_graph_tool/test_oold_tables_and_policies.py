@@ -1,5 +1,6 @@
 """Multi-node tables, value conversion, expansion policies and compact IRIs."""
 
+import copy
 import json
 import uuid
 from enum import Enum
@@ -178,6 +179,210 @@ class TestMultiNodeEditor:
         assert [tool.entity_dict[n].get("size") for n in (a, b)] == [1, 7]
 
 
+def _field(class_iri: str, name: str) -> str:
+    return f"{class_iri}#field_{name}"
+
+
+@pytest.fixture
+def described_gadget():
+    """A gadget class whose ``size`` property has a title and description, ``tags`` has neither."""
+    schema = copy.deepcopy(GADGET_SCHEMA)
+    schema["properties"]["size"].update(title="Size", description="How big")  # ty: ignore[invalid-argument-type]
+    return _tool([_make_entity("A", GADGET_IRI, size=1)], [ENTITY_SCHEMA, schema])
+
+
+class TestMultiFieldEditor:
+    """Ctrl-selecting property (field) nodes compares and edits their definitions in the class schemas."""
+
+    @staticmethod
+    def _definition(tool, name: str) -> dict:
+        return tool._get_class_for_node_id(GADGET_IRI)["properties"][name]
+
+    def test_field_nodes_get_a_table_with_the_union_of_their_keys(self, described_gadget):
+        tool = described_gadget
+        tool.show_multi_node_editor([_field(GADGET_IRI, "size"), _field(GADGET_IRI, "tags")])
+
+        assert "2 properties" in tool.oold_detail_col[0].object
+        df = tool.oold_comparison_tabulator.value
+        assert list(df["property"]) == ["size", "tags"]
+        assert set(df["class"]) == {"Gadget"}
+        assert {"title", "type", "description", "items"} <= set(df.columns)
+        assert df.loc[0, "description"] == "How big" and df.loc[1, "description"] is None  # blank where missing
+        assert df.loc[1, "items"] == '{"type": "string"}'  # structured values are shown as JSON
+        assert tool.oold_comparison_tabulator.editors["property"] is None  # identification is read-only
+        assert tool._multi_kind == "field"
+
+    def test_individual_edits_change_only_the_edited_definitions(self, described_gadget):
+        tool = described_gadget
+        tool.show_multi_node_editor([_field(GADGET_IRI, "size"), _field(GADGET_IRI, "tags")])
+        df = tool.oold_comparison_tabulator.value.copy()
+        df.loc[1, "description"] = "Labels"
+        df.loc[0, "title"] = "123"  # text stays text
+        tool.oold_comparison_tabulator.value = df
+
+        tool.multi_node_individual_apply_button.clicks += 1
+
+        assert self._definition(tool, "tags")["description"] == "Labels"
+        assert self._definition(tool, "size")["title"] == "123"
+        assert self._definition(tool, "size")["description"] == "How big"  # untouched cells stay as they were
+        assert "description" not in self._definition(tool, "active")
+        assert "2 properties" in tool.oold_detail_col[0].object  # the multi-node editor stays open
+        assert tool.oold_comparison_tabulator.value.loc[1, "description"] == "Labels"
+
+    def test_show_in_graph_reveals_the_range_nodes_of_edited_definitions(self, described_gadget):
+        tool = described_gadget
+        fields = [_field(GADGET_IRI, "size"), _field(GADGET_IRI, "tags")]
+        tool._visible_node_ids = set(fields)
+        tool._visible_edge_keys = set()
+        tool._apply_visibility_filter_inplace()
+        tool.show_multi_node_editor(fields)
+        df = tool.oold_set_all_tabulator.value.copy()
+        df.loc[0, "description"] = "Shared"
+        tool.oold_set_all_tabulator.value = df
+
+        tool.multi_node_apply_button.clicks += 1  # "Reveal Changes" is on by default
+
+        shown = {n["id"] for n in tool.visjs_nodes}
+        assert {f"{_field(GADGET_IRI, 'size')}#type", f"{_field(GADGET_IRI, 'tags')}#type"} <= shown
+
+    def test_unparsable_json_in_a_structured_cell_stays_text(self, described_gadget):
+        assert described_gadget._parse_schema_value("default", "[oops", [1]) == "[oops"
+        assert described_gadget._parse_schema_value("default", "[2]", [1]) == [2]
+
+    def test_context_entries_can_be_edited(self, described_gadget):
+        tool = described_gadget
+        fields = [_field(GADGET_IRI, "size"), _field(GADGET_IRI, "tags")]
+        tool.show_multi_node_editor(fields)
+
+        tool._apply_field_edits({fields[0]: {"_context_entry": '"https://example.com/size"'}})
+
+        assert "size" in json.dumps(tool.entity_types["Gadget"].get("@context"))
+        tool._apply_field_edits({fields[0]: {"_context_entry": None}})  # clearing the cell leaves the context alone
+        assert "size" in json.dumps(tool.entity_types["Gadget"].get("@context"))
+
+    def test_tables_of_vanished_properties_are_removed_on_undo(self, described_gadget):
+        tool = described_gadget
+        tool.show_multi_node_editor([_field(GADGET_IRI, "size"), _field(GADGET_IRI, "tags")])
+        tool._current_selected_node_ids = [f"{GADGET_IRI}#field_gone"]
+
+        tool._refresh_multi_field_editor()
+
+        assert tool.oold_comparison_tabulator not in tool.oold_detail_col
+
+    @pytest.mark.parametrize("show", [True, False])
+    @pytest.mark.parametrize("button", ["individual", "all"])
+    def test_property_tables_follow_the_reveal_checkbox(self, described_gadget, button, show):
+        tool = described_gadget
+        fields = [_field(GADGET_IRI, "size"), _field(GADGET_IRI, "tags")]
+        tool._visible_node_ids = set(fields)
+        tool._visible_edge_keys = set()
+        tool._apply_visibility_filter_inplace()
+        tool.show_multi_node_editor(fields)
+        tool._show_in_graph[button] = show
+        table = tool.oold_comparison_tabulator if button == "individual" else tool.oold_set_all_tabulator
+        df = table.value.copy()
+        df.loc[0, "description"] = "Changed"
+        table.value = df
+
+        (
+            tool.multi_node_individual_apply_button if button == "individual" else tool.multi_node_apply_button
+        ).clicks += 1
+
+        revealed = f"{fields[0]}#type" in {n["id"] for n in tool.visjs_nodes}
+        assert revealed is show
+
+    def test_entity_tables_without_the_reveal_checkbox_leave_the_graph(self, gadgets):
+        tool, a, b = gadgets
+        tool._visible_node_ids = {a, b}
+        tool._visible_edge_keys = set()
+        tool._apply_visibility_filter_inplace()
+        tool.show_multi_node_editor([a, b])
+        tool._show_in_graph["individual"] = False
+        df = tool.oold_comparison_tabulator.value.copy()
+        df.loc[0, "name"] = "Renamed"
+        tool.oold_comparison_tabulator.value = df
+
+        tool.multi_node_individual_apply_button.clicks += 1
+
+        assert {n["id"] for n in tool.visjs_nodes} == {a, b}
+
+    def test_edits_can_be_undone_and_redone_and_the_tables_follow(self, described_gadget):
+        tool = described_gadget
+        tool.show_multi_node_editor([_field(GADGET_IRI, "size"), _field(GADGET_IRI, "tags")])
+        df = tool.oold_set_all_tabulator.value.copy()
+        df.loc[0, "description"] = "Shared"
+        tool.oold_set_all_tabulator.value = df
+        tool.multi_node_apply_button.clicks += 1
+        assert self._definition(tool, "tags")["description"] == "Shared"
+
+        tool.undo()
+
+        assert "description" not in self._definition(tool, "tags")
+        assert self._definition(tool, "size")["description"] == "How big"
+        assert list(tool.oold_comparison_tabulator.value["description"]) == ["How big", None]  # no stale cells
+
+        tool.redo()
+
+        assert self._definition(tool, "tags")["description"] == "Shared"
+        assert self._definition(tool, "size")["description"] == "Shared"
+
+    def test_clearing_a_cell_removes_the_key(self, described_gadget):
+        tool = described_gadget
+        tool.show_multi_node_editor([_field(GADGET_IRI, "size"), _field(GADGET_IRI, "tags")])
+        df = tool.oold_comparison_tabulator.value.copy()
+        df.loc[0, "description"] = ""
+        tool.oold_comparison_tabulator.value = df
+
+        tool.multi_node_individual_apply_button.clicks += 1
+
+        assert "description" not in self._definition(tool, "size")
+        assert self._definition(tool, "size")["title"] == "Size"
+
+    def test_structured_cells_are_parsed_as_json(self, described_gadget):
+        tool = described_gadget
+        tool.show_multi_node_editor([_field(GADGET_IRI, "size"), _field(GADGET_IRI, "tags")])
+        df = tool.oold_comparison_tabulator.value.copy()
+        df.loc[1, "items"] = '{"type": "integer"}'
+        tool.oold_comparison_tabulator.value = df
+
+        tool.multi_node_individual_apply_button.clicks += 1
+
+        assert self._definition(tool, "tags")["items"] == {"type": "integer"}
+
+    def test_set_all_writes_filled_cells_and_ignores_blank_ones(self, described_gadget):
+        tool = described_gadget
+        tool.show_multi_node_editor([_field(GADGET_IRI, "size"), _field(GADGET_IRI, "tags")])
+        df = tool.oold_set_all_tabulator.value.copy()
+        assert df.loc[0, "type"] in ("", None)  # the properties differ: nothing to show
+        df.loc[0, "description"] = "Shared"
+        tool.oold_set_all_tabulator.value = df
+
+        tool.multi_node_apply_button.clicks += 1
+
+        assert [self._definition(tool, n)["description"] for n in ("size", "tags")] == ["Shared", "Shared"]
+        assert self._definition(tool, "size")["type"] == "integer"  # blank cells leave values as they are
+        assert self._definition(tool, "tags")["type"] == "array"
+
+    def test_properties_of_different_classes_update_their_own_schemas(self, described_gadget):
+        tool = described_gadget
+        tool.show_multi_node_editor([_field(GADGET_IRI, "size"), _field(ENTITY_IRI, "name")])
+        assert set(tool.oold_comparison_tabulator.value["class"]) == {"Gadget", "Entity"}
+        df = tool.oold_set_all_tabulator.value.copy()
+        df.loc[0, "description"] = "Shared"
+        tool.oold_set_all_tabulator.value = df
+
+        tool.multi_node_apply_button.clicks += 1
+
+        assert self._definition(tool, "size")["description"] == "Shared"
+        assert tool._get_class_for_node_id(ENTITY_IRI)["properties"]["name"]["description"] == "Shared"
+
+    def test_entity_selections_still_use_the_entity_tables(self, gadgets):
+        tool, a, b = gadgets
+        tool.show_multi_node_editor([a, b])
+        assert tool._multi_kind == "entity"
+        assert "property" not in tool.oold_comparison_tabulator.value.columns
+
+
 class _Color(Enum):
     RED = "red"
     BLUE = "blue"
@@ -325,3 +530,11 @@ class TestCompactIris:
         tool = _tool([{"id": "ex:n1", "name": "n", "type": schema["$id"]}], [schema])
         assert tool._iri_expand_map["ex:n1"] == "https://example.com/n1"
         assert json.dumps(tool._iri_compact_map)  # maps are plain data
+
+
+def test_embedded_single_sub_objects_are_not_turned_into_text():
+    tool = _tool([_make_entity("A", GADGET_IRI, size=1)], [ENTITY_SCHEMA, GADGET_SCHEMA])
+    entity = next(iter(tool.entity_dict.values()))
+    # a "string"-like property receiving a dict keeps the dict (as for embedded $ref objects)
+    prop = next(p for p, info in tool.introspector.get_properties(entity.schema).items() if p == "name")
+    assert tool._deserialize_property_value(entity, prop, {"a": 1}) == {"a": 1}
