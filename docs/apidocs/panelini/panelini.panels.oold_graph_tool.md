@@ -13,7 +13,9 @@
 :titlesonly:
 :maxdepth: 1
 
+panelini.panels.oold_graph_tool.config
 panelini.panels.oold_graph_tool.entity_adapter
 panelini.panels.oold_graph_tool.oold_graph_tool
-panelini.panels.oold_graph_tool.oold_schema
+panelini.panels.oold_graph_tool.oold_schema_utils
+panelini.panels.oold_graph_tool.utils
 ```

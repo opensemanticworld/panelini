@@ -3,8 +3,6 @@
 Shows a small graph of Person, Hobby and Profession entities connected via
 knows / hobbies / profession relationships.  The class hierarchy (Person IsA
 Entity, etc.) and field definitions are shown alongside the instance data.
-
-Ported verbatim from the __main__ block in oold_graph_tool.py.
 """
 
 import uuid

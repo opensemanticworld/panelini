@@ -158,6 +158,7 @@ panels/visnetwork
 panels/wunderbaum
 panels/tanstack_table
 panels/graph_detail_tool
+panels/oold_graph_tool
 panels/ai
 panels/terminalmirror
 ```
@@ -172,6 +173,7 @@ examples/chat/index
 examples/jsoneditor/index
 examples/monacoeditor/index
 examples/visnetwork/index
+examples/oold_graph/index
 examples/wunderbaum/index
 examples/tanstack/index
 examples/terminalmirror/index

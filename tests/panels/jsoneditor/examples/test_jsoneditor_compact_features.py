@@ -1,9 +1,8 @@
-"""Playwright test: dense (compact) JsonEditor with anyOf, table, tabs, categories, grid, checkbox."""
+"""Playwright test: compact JsonEditor with anyOf, table, tabs, categories, grid, checkbox."""
 
 import copy
 
 import panel as pn
-import pytest
 from playwright.sync_api import FloatRect, Locator, Page, expect
 
 from examples.panels.jsoneditor.jsoneditor_compact_features import INSTANCE, app, compact_editor, width_slider
@@ -23,7 +22,18 @@ def _field(page: Page, path: str) -> Locator:
     return page.locator(f'{COMPACT} [data-schemapath="{path}"]').first
 
 
-@pytest.mark.media(role="feature", capture="screenshot", viewport=(1280, 760))
+def _add_key(page: Page, path: str, key: str) -> None:
+    """Add *key* to the free-form object at *path* through its properties menu."""
+    field = _field(page, path)
+    menu_button = field.locator(".json-editor-btn-edit_properties:visible").first
+    menu_button.click()
+    menu = page.locator(f"{COMPACT} .je-modal:visible").first
+    menu.locator("input.property-selector-input").fill(key)
+    menu.locator(".json-editor-btntype-add").click()
+    if menu.is_visible():
+        menu_button.click()  # close the menu
+
+
 def test_compact_features(page: Page, port):
     # The example's widgets are module-level: reset them so a retried run starts clean
     compact_editor.value = copy.deepcopy(INSTANCE)
@@ -38,17 +48,24 @@ def test_compact_features(page: Page, port):
         # --- anyOf: the shape choice sits next to the field name ---
         expect(switcher).to_have_value("Book")  # chosen from the loaded value
         expect(_field(page, "root.source").locator("input[name='root[source][book]']")).to_have_value("Baking Basics")
-        # A free-form object ("Other") is edited as JSON text; invalid JSON keeps the old value
+        # A free-form object ("Other") is edited as an object: the properties menu adds keys
         switcher.select_option(label="Other")
         wait_until(lambda: compact_editor.value["source"] == {})
-        freeform = page.locator(f"{COMPACT} textarea.je-freeform-json").first
-        freeform.fill('{"author": "Grandma"}')
-        freeform.blur()
+        _add_key(page, "root.source", "author")
+        author = page.locator(f"{COMPACT} input[name='root[source][author]']").first
+        author.fill("Grandma")
+        author.blur()
         wait_until(lambda: compact_editor.value["source"] == {"author": "Grandma"})
-        freeform.fill("{not json")
-        freeform.blur()
-        expect(_field(page, "root.source").locator(".invalid-feedback").first).to_contain_text("Invalid JSON")
-        assert compact_editor.value["source"] == {"author": "Grandma"}
+        # A key's value can itself be an object, shown with its own fields (not as text)
+        _add_key(page, "root.source", "kitchen")
+        _field(page, "root.source.kitchen").locator("select.je-switcher").first.select_option(label="object")
+        wait_until(lambda: compact_editor.value["source"].get("kitchen") == {})
+        _add_key(page, "root.source.kitchen", "city")
+        city = page.locator(f"{COMPACT} input[name='root[source][kitchen][city]']").first
+        city.fill("Vienna")
+        city.blur()
+        wait_until(lambda: compact_editor.value["source"] == {"author": "Grandma", "kitchen": {"city": "Vienna"}})
+        expect(_field(page, "root.source").locator("textarea:visible")).to_have_count(0)
         switcher.select_option(label="Website")
         wait_until(lambda: compact_editor.value["source"] == "")
 

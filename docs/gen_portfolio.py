@@ -57,6 +57,7 @@ _THUMB_DIR = _DOCS / "_static" / "portfolio" / "thumbs"
 # Committed docs media (recorded from the @pytest.mark.media tests). When a clip or
 # still exists for an example it is used as the card thumbnail instead of a placeholder.
 _MEDIA_DIR = _DOCS / "_static" / "media"
+_MEDIA_AREA = {"oold_graph": "oold_graph_tool"}  # category -> media folder, where they differ
 # Converted Pyodide apps + the local panelini wheel live under _static so Sphinx
 # copies them verbatim.
 _APPS_DIR = _DOCS / "_static" / "portfolio" / "apps"
@@ -71,7 +72,27 @@ _REQUIREMENTS = ["numpy", "pydantic"]
 # Extra packages a single category needs. The AI examples call ``load_dotenv()`` at
 # import time; python-dotenv is pure Python, so micropip can install it (unlike
 # LangChain itself, which is replaced by the stand-ins in the wrapper).
-_CATEGORY_REQUIREMENTS: dict[str, list[str]] = {"ai": ["python-dotenv"]}
+#
+# The OO-LD graph tool needs the ``oold-graph`` extra. These are the packages it imports at
+# runtime (all pure Python, or shipped by Pyodide: lxml, pyyaml, matplotlib, pandas).
+# ``oold`` itself is installed separately without dependencies, see _NODEPS_REQUIREMENTS.
+_CATEGORY_REQUIREMENTS: dict[str, list[str]] = {
+    "ai": ["python-dotenv"],
+    "oold_graph": ["rdflib", "pyld", "jsondiff", "pyyaml", "requests", "matplotlib", "pandas"],
+}
+
+
+def _installed_version(dist: str) -> str:
+    from importlib.metadata import version
+
+    return version(dist)
+
+
+# Packages a category installs with ``deps=False``, pinned to the version the tests use.
+# ``oold`` declares ``datamodel-code-generator`` (black, isort, ...) and ``sparqlwrapper``,
+# which it only needs for code generation and SPARQL; neither is imported by the graph
+# tool, and resolving them under Pyodide fails. Its runtime needs are listed above.
+_NODEPS_REQUIREMENTS: dict[str, list[str]] = {"oold_graph": [f"oold=={_installed_version('oold')}"]}
 
 # Upper bounds micropip applies to whatever the install resolves, passed as
 # ``constraints=`` so they pin a package only if something asks for it. panel 1.9.x
@@ -222,15 +243,15 @@ else:
 # time, and Pyodide has no sockets, so it stays media-only.
 _EXCLUDE_STEMS = {
     "plot_by_code",
+    "repo_graph_json",
     "drawai_beautify",
     "tst_fsbrowser",
     "chat_sqlite_history",
     "monacoeditor_oold_min",
 }
-# ``oold_graph`` needs the ``oold-graph`` extra (oold, rdflib, matplotlib), which is not
-# yet set up for micropip, and ``repo_graph_json`` walks the repository tree, which does
-# not exist in the Pyodide WASM filesystem.
-_EXCLUDE_CATEGORIES: set[str] = {"oold_graph"}
+# ``repo_graph_json`` (excluded above) walks the repository tree, which does not exist in
+# the Pyodide WASM filesystem.
+_EXCLUDE_CATEGORIES: set[str] = set()
 
 # Per-category accent colour (background gradient base) + short human label.
 _CATEGORY_META: dict[str, tuple[tuple[int, int, int], str]] = {
@@ -241,6 +262,7 @@ _CATEGORY_META: dict[str, tuple[tuple[int, int, int], str]] = {
     "wunderbaum": ((217, 119, 6), "Wunderbaum"),
     "tanstack": ((5, 150, 105), "TanStack Table"),
     "usecases": ((190, 24, 93), "Use cases"),
+    "oold_graph": ((126, 34, 206), "OO-LD Graph"),
 }
 
 _THUMB_SIZE = (480, 270)  # 16:9 preview
@@ -437,7 +459,8 @@ def convert_panel(path: Path, category: str, wheel_name: str, panelini_sig: str 
     body = _WRAPPER_TEMPLATE.format(b64=b64, name=path.name, ai_stub=category == "ai")
     # The constraints are part of the signature: they change the generated worker, so a
     # cached app built without them would otherwise keep its unconstrained install.
-    sig_input = f"{body}{wheel_name}{panelini_sig}{_MICROPIP_CONSTRAINTS}"
+    nodeps = _NODEPS_REQUIREMENTS.get(category, [])
+    sig_input = f"{body}{wheel_name}{panelini_sig}{_MICROPIP_CONSTRAINTS}{nodeps}"
     sig = hashlib.sha256(sig_input.encode()).hexdigest()[:16]
     sig_marker = f"portfolio-sig: {sig}"
     wrapper = f"# {sig_marker}\n{body}"
@@ -487,6 +510,7 @@ def convert_panel(path: Path, category: str, wheel_name: str, panelini_sig: str 
     js = _pin_bokeh_from_pypi(js)
     js = _inject_local_wheel(js, wheel_name)
     js = _add_constraints(js, _MICROPIP_CONSTRAINTS)
+    js = _add_nodeps_install(js, nodeps)
     worker_js.write_text(js, encoding="utf-8")
 
     print(f"  [ok] {category}/{path.stem}.html")
@@ -547,6 +571,31 @@ def _add_constraints(js: str, constraints: list[str]) -> str:
         raise ValueError(msg)
     pins = ", ".join(f"'{c}'" for c in constraints)
     return js[: end + 1] + f", constraints=[{pins}]" + js[end + 1 :]
+
+
+def _add_nodeps_install(js: str, requirements: list[str]) -> str:
+    """Install ``requirements`` without their dependencies, after the main install.
+
+    For packages whose declared dependencies can't (or needn't) be resolved in Pyodide;
+    the dependencies they do import must be in the main requirement list.
+
+    Raises:
+        ValueError: if the generated worker has no recognisable install call.
+    """
+    if not requirements:
+        return js
+    marker = "micropip.install(["
+    start = js.find(marker)
+    end = js.find(");", start) if start != -1 else -1
+    if end == -1:
+        msg = "could not find the micropip.install([...]); call in the generated worker"
+        raise ValueError(msg)
+    pins = ", ".join(f"'{r}'" for r in requirements)
+    # The install runs inside a Python string in the worker: keep the statement on its own
+    # line with the same indentation as the main install.
+    line_start = js.rfind("\n", 0, start) + 1
+    indent = js[line_start:start].replace("await ", "")
+    return js[: end + 2] + f"\n{indent}await micropip.install([{pins}], deps=False);" + js[end + 2 :]
 
 
 def _pin_bokeh_from_pypi(js: str) -> str:
@@ -623,11 +672,14 @@ def _media_thumb(category: str, stem: str) -> str | None:
     """
     # A few tests are renamed to avoid duplicate basenames (e.g. visnetwork's
     # ``test_visnetwork_context_menu``), so also try the category-prefixed slug.
+    # Media live under the test area, which for a few categories differs from the
+    # examples folder name (``examples/panels/oold_graph`` vs ``tests/panels/oold_graph_tool``).
+    area = _MEDIA_AREA.get(category, category)
     for slug in (stem, f"{category}_{stem}"):
         for role in ("overview", "feature"):
             for ext in ("webp", "gif", "png"):
-                if (_MEDIA_DIR / category / f"{slug}_{role}.{ext}").exists():
-                    return f"/_static/media/{category}/{slug}_{role}.{ext}"
+                if (_MEDIA_DIR / area / f"{slug}_{role}.{ext}").exists():
+                    return f"/_static/media/{area}/{slug}_{role}.{ext}"
     return None
 
 

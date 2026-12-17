@@ -108,14 +108,6 @@
 
 ````
 
-````{py:method} to_json_str(**kwargs: typing.Any) -> str
-:canonical: panelini.panels.oold_graph_tool.entity_adapter.EntityAdapter.to_json_str
-
-```{autodoc2-docstring} panelini.panels.oold_graph_tool.entity_adapter.EntityAdapter.to_json_str
-```
-
-````
-
 ````{py:property} name
 :canonical: panelini.panels.oold_graph_tool.entity_adapter.EntityAdapter.name
 :type: str

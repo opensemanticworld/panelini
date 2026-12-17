@@ -13,7 +13,7 @@
 :titlesonly:
 :maxdepth: 1
 
-panelini.panels.tanstack.table.tree
-panelini.panels.tanstack.table.table
 panelini.panels.tanstack.table.icons
+panelini.panels.tanstack.table.table
+panelini.panels.tanstack.table.tree
 ```

@@ -19,6 +19,10 @@
   - ```{autodoc2-docstring} panelini.testing.free_port
     :summary:
     ```
+* - {py:obj}`wait_for_port <panelini.testing.wait_for_port>`
+  - ```{autodoc2-docstring} panelini.testing.wait_for_port
+    :summary:
+    ```
 * - {py:obj}`stop_server <panelini.testing.stop_server>`
   - ```{autodoc2-docstring} panelini.testing.stop_server
     :summary:
@@ -109,6 +113,13 @@
 :canonical: panelini.testing.free_port
 
 ```{autodoc2-docstring} panelini.testing.free_port
+```
+````
+
+````{py:function} wait_for_port(port: int, timeout: float = 15.0) -> None
+:canonical: panelini.testing.wait_for_port
+
+```{autodoc2-docstring} panelini.testing.wait_for_port
 ```
 ````
 

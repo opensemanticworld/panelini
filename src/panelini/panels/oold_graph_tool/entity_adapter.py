@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from panelini.panels.oold_graph_tool.oold_schema import build_context_from_schema
+from panelini.panels.oold_graph_tool.oold_schema_utils import build_context_from_schema
 
 # ---------------------------------------------------------------------------
 # Lazy pydantic / oold detection helpers
@@ -98,9 +98,6 @@ class EntityAdapter:
             type_name=self._type_name,
             schema_registry=self._schema_registry,
         )
-
-    def to_json_str(self, **kwargs: Any) -> str:
-        return json.dumps(self._data, **kwargs)
 
     # -- convenience properties ---------------------------------------------
 
@@ -239,22 +236,17 @@ def _adapt_dict(item: dict, registry: dict[str, dict]) -> EntityAdapter:
     return EntityAdapter(dict(item), schema, type_name, registry)
 
 
-def _lookup_schema(
-    registry: dict[str, dict],
-    type_name: str,
-    cls: type | None = None,
-) -> dict:
+def _lookup_schema(registry: dict[str, dict], type_name: str, cls: type) -> dict:
     """Find the schema in the registry by class name or schema IRI."""
     if type_name in registry:
         return registry[type_name]
 
-    if cls is not None:
-        iri = _cls_iri(cls)
-        if iri:
-            iris = iri if isinstance(iri, list) else [iri]
-            for i in iris:
-                if i in registry:
-                    return registry[i]
+    iri = _cls_iri(cls)
+    if iri:
+        iris = iri if isinstance(iri, list) else [iri]
+        for i in iris:
+            if i in registry:
+                return registry[i]
 
     return {}
 
@@ -306,11 +298,10 @@ def register_pydantic_hierarchy(cls: type, registry: dict[str, dict]) -> None:  
                 registry[iri] = schema
 
         # Enrich existing schema with $id (even if already registered)
-        schema = registry.get(aname)
-        if schema:
-            iri = schema.get("$id") or schema.get("iri")
-            if iri and "$id" not in schema:
-                schema["$id"] = iri
+        schema = registry[aname]
+        iri = schema.get("$id") or schema.get("iri")
+        if iri and "$id" not in schema:
+            schema["$id"] = iri
 
     # Second pass: add allOf references from child → parent
     for ancestor in pydantic_ancestors:

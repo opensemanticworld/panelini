@@ -96,6 +96,14 @@ docs-media: ## Record docs media from @pytest.mark.media tests (commit the outpu
 	@echo "🚀 Recording docs media (Playwright video -> WebP/PNG/MP4)"
 	@uv run pytest -m media --record-media
 
+.PHONY: docs-media-sub
+docs-media-sub: ## Record docs media only for the given tests: make docs-media-sub MEDIA="<test path(s)>"
+	@test -n "$(MEDIA)" || { echo "Usage: make docs-media-sub MEDIA=\"<test path(s)>\""; exit 1; }
+	@echo "🚀 Installing Playwright browsers"
+	@uv run playwright install
+	@echo "🚀 Recording docs media (Playwright video -> WebP/PNG/MP4) for $(MEDIA)"
+	@uv run pytest $(MEDIA) -m media --record-media
+
 .PHONY: help
 help:
 	@uv run python -c "import re; \

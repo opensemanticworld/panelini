@@ -1,5 +1,6 @@
 """Two-pane layout with a draggable divider and a collapsible right pane."""
 
+from pathlib import Path
 from typing import Any, ClassVar
 
 import param
@@ -7,18 +8,11 @@ from panel.reactive import ReactiveHTML
 
 # ReactiveHTML rather than a JSComponent: AnyWidgetComponent children (VisNetwork, the
 # JSON editor) fail to render inside a JSComponent's children in Panel 1.9.
-_TEMPLATE = """
-<div id="split" class="split">
-  <div id="leftpane" class="split-pane split-left">${left}</div>
-  <div id="handle" class="split-handle" tabindex="0" role="separator" aria-orientation="vertical"
-       onpointerdown="${script('start_drag')}" ondblclick="${script('toggle')}"
-       onkeydown="${script('key')}">
-    <button id="toggle" class="split-toggle" type="button"
-            onpointerdown="${script('stop')}" onclick="${script('toggle')}"></button>
-  </div>
-  <div id="rightpane" class="split-pane split-right">${right}</div>
-</div>
-"""
+# The markup and the styles live next to this module; the event handlers stay here,
+# keyed by the names the template's ``script(...)`` calls refer to.
+_HERE = Path(__file__).parent
+_TEMPLATE = (_HERE / "split_layout.html").read_text(encoding="utf-8")
+_CSS = (_HERE / "split_layout.css").read_text(encoding="utf-8")
 
 _SCRIPTS = {
     # Right pane width, kept between its minimum and what leaves the left pane its minimum
@@ -90,101 +84,6 @@ _SCRIPTS = {
         }
     """,
 }
-
-_CSS = """
-/* The split has the height it is given, never the height of its content: a taller
-   form in one pane must not resize the other (the graph would re-fit and jump).
-   Overflowing content scrolls inside its own pane. */
-:host {
-  overflow: hidden;
-}
-.split {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-.split-pane {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-}
-.split-pane > * {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-}
-.split-left {
-  flex: 1 1 0;
-  overflow: hidden;
-}
-.split-right {
-  flex: 0 0 auto;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-.split.collapsed .split-right {
-  display: none;
-}
-/* The divider: a hairline in an 8px grab area, highlighted on hover/drag/focus */
-.split-handle {
-  position: relative;
-  flex: 0 0 8px;
-  cursor: col-resize;
-  touch-action: none;
-  outline: none;
-}
-.split-handle::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 3px;
-  width: 1px;
-  background: #dee2e6;
-  transition: background 0.12s, width 0.12s, left 0.12s;
-}
-.split-handle:hover::before,
-.split-handle:focus-visible::before,
-.split.dragging .split-handle::before {
-  left: 2px;
-  width: 3px;
-  background: #0d6efd;
-}
-.split.collapsed .split-handle {
-  cursor: default;
-}
-.split.dragging {
-  cursor: col-resize;
-  user-select: none;
-}
-/* Collapse/expand button, centred on the divider near the top */
-.split-toggle {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  width: 16px;
-  height: 28px;
-  padding: 0;
-  font-size: 14px;
-  line-height: 26px;
-  color: #5f6b76;
-  background: #fff;
-  border: 1px solid #ced4da;
-  border-radius: 4px;
-  cursor: pointer;
-}
-.split-toggle:hover,
-.split-toggle:focus-visible {
-  color: #0d6efd;
-  border-color: #0d6efd;
-}
-"""
 
 
 class SplitLayout(ReactiveHTML):

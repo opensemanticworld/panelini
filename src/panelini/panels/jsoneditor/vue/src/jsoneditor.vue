@@ -11,7 +11,7 @@ import { JSONEditor } from "@json-editor/json-editor";
 window.JSONFormEditor = JSONEditor;
 
 // ---------------------------------------------------------------------------
-// Compact (dense) mode array editor.
+// Compact mode array editor.
 // Only active when the editor was created with ``options.compact``; otherwise
 // every method falls straight through to the stock json-editor behaviour.
 //  - every row gets a fixed action group: up, down, insert-below, delete
@@ -86,6 +86,9 @@ class CompactArrayEditor extends BaseArrayEditor {
     row.je_row_actions = actions;
   }
 
+  // "Insert below" clicks the (hidden) stock add-row button, so the new element gets
+  // the same defaults as json-editor's own "add", then moves it to index i + 1 and
+  // focuses its first input.
   _createInsertBelowButton(i) {
     const button = this.getButton('', 'add', 'button_add_row_title', [this.getItemTitle()]);
     button.classList.add('json-editor-btntype-insert');
@@ -267,10 +270,11 @@ JSONEditor.defaults.editors.object = CompactObjectEditor;
 
 // ---------------------------------------------------------------------------
 // Free-form objects (both modes): an object schema without declared properties
-// (e.g. a JSON-LD "@context") is edited as JSON text. The stock object editor
-// cannot add keys to it (``no_additional_properties``) and drops the existing ones.
+// (e.g. a JSON-LD "@context") is edited as an object whose keys are free. Under
+// ``no_additional_properties`` the object editor would refuse its keys and drop the
+// existing ones, so such objects are marked to allow additional properties. Their
+// values have no schema; see the "any value" variants of the type switcher below.
 // ---------------------------------------------------------------------------
-const BaseStringEditor = JSONEditor.defaults.editors.string;
 
 function isFreeformObjectSchema(schema) {
   if (!schema || schema.type !== 'object') return false;
@@ -309,70 +313,6 @@ function markFreeformObjects(node) {
   return out;
 }
 
-class FreeformObjectEditor extends BaseStringEditor {
-  build() {
-    this.options.format = 'textarea';
-    super.build();
-    this.input.classList.add('je-freeform-json');
-    this.input.setAttribute('spellcheck', 'false');
-    this.input.setAttribute('placeholder', '{ }');
-    this.input.addEventListener('input', () => this._checkJson());
-  }
-
-  _parse(text) {
-    if (!text || !text.trim()) return {};
-    const parsed = JSON.parse(text);
-    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new Error('expected a JSON object');
-    }
-    return parsed;
-  }
-
-  _checkJson() {
-    try {
-      this._lastValid = this._parse(this.input.value);
-      this._jsonError = null;
-      this.theme.removeInputError(this.input);
-    } catch (e) {
-      this._jsonError = 'Invalid JSON: ' + e.message;
-      this.theme.addInputError(this.input, this._jsonError);
-    }
-  }
-
-  setValue(value, initial, fromTemplate) {
-    let text = value;
-    if (value === null || typeof value === 'undefined') text = '{}';
-    else if (typeof value === 'object') text = JSON.stringify(value, null, 2);
-    const result = super.setValue(text, initial, fromTemplate);
-    this._checkJson();
-    return result;
-  }
-
-  refreshValue() {
-    if (!this.input) return;
-    this.serialized = this.input.value;
-    try {
-      this._lastValid = this._parse(this.input.value);
-    } catch (e) {
-      /* keep the last valid object while the text is being edited */
-    }
-    this.value = this._lastValid || {};
-  }
-
-  getValue() {
-    if (!this.dependenciesFulfilled) return undefined;
-    return this.value;
-  }
-
-  showValidationErrors(errors) {
-    super.showValidationErrors(errors);
-    if (this._jsonError) this.theme.addInputError(this.input, this._jsonError);
-  }
-}
-
-JSONEditor.defaults.editors.freeformObject = FreeformObjectEditor;
-JSONEditor.defaults.resolvers.unshift(schema => (isFreeformObjectSchema(schema) ? 'freeformObject' : undefined));
-
 // ---------------------------------------------------------------------------
 // Compact mode type switcher (anyOf/oneOf with several types). The choice changes
 // the field's shape rather than a value, so it is a small control next to the field
@@ -381,7 +321,29 @@ JSONEditor.defaults.resolvers.unshift(schema => (isFreeformObjectSchema(schema) 
 // ---------------------------------------------------------------------------
 const BaseMultipleEditor = JSONEditor.defaults.editors.multiple;
 
+// A value without a schema (e.g. a key of a free-form object) offers every type.
+// Its object and array variants are free-form too, so a nested object is shown as
+// an object (not as text) and its keys are kept: without this the bare
+// ``{type: 'object'}`` variant fails validation under ``no_additional_properties``
+// and the switcher falls back to showing the object as a string.
+const ANY_VALUE_VARIANTS = {
+  object: { type: 'object', additionalProperties: true },
+  array: { type: 'array', items: {} },
+};
+
+function isUntypedSchema(schema) {
+  return !schema.oneOf && !schema.anyOf && !schema.if && (!schema.type || schema.type === 'any');
+}
+
 class CompactMultipleEditor extends BaseMultipleEditor {
+  preBuild() {
+    const untyped = isUntypedSchema(this.schema);
+    super.preBuild();
+    if (!untyped) return;
+    this.types = this.types.map(type => ANY_VALUE_VARIANTS[type] || type);
+    this.display_text = this.getDisplayText(this.types);
+  }
+
   build() {
     super.build();
     if (!(this.jsoneditor && this.jsoneditor.options.compact) || !this.switcher) return;

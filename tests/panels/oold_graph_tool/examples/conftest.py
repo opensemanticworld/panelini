@@ -3,7 +3,7 @@
 import panel as pn
 import pytest
 
-from panelini.panels.oold_graph_tool.oold_graph_tool import _cls_node_id
+from panelini.panels.oold_graph_tool.utils import _cls_node_id
 
 
 @pytest.fixture(scope="session", autouse=True)

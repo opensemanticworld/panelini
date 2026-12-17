@@ -24,14 +24,8 @@ _COMPACT_CSS = """\
     width: 100%;
     box-sizing: border-box;
 }
-/* Free-form objects are edited as JSON text (both modes) */
-.bootstrap-wrapper textarea.je-freeform-json {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    line-height: 1.4;
-}
 
-/* === Compact / Dense mode === */
+/* === Compact mode === */
 .bootstrap-wrapper.je-compact {
     font-size: 13px;
     line-height: 1.35;
@@ -545,13 +539,6 @@ _COMPACT_CSS = """\
     border: none;
 }
 
-/* --- Free-form objects (no declared properties): edited as JSON text --- */
-.bootstrap-wrapper.je-compact textarea.form-control.je-freeform-json {
-    height: auto;
-    min-height: 66px;
-    resize: vertical;
-}
-
 /* Tables */
 .bootstrap-wrapper.je-compact .je-table {
     margin-bottom: 2px;
@@ -693,7 +680,7 @@ class JsonEditor(AnyWidgetComponent):
         }
     )
     ready = param.Boolean(default=False, doc="Indicates if the JSONEditor is ready.")
-    compact = param.Boolean(default=False, doc="Use compact/dense visual style.")
+    compact = param.Boolean(default=False, doc="Use the compact visual style (for side panels and other tight spaces).")
 
     encoder = param.ClassSelector(
         class_=json.JSONEncoder,
@@ -704,11 +691,10 @@ class JsonEditor(AnyWidgetComponent):
 
     def __init__(self, **params: Any) -> None:
         super().__init__(**params)
-        if self.compact:
-            self._inject_compact_flag()
+        self._inject_compact_flag()
 
     def _inject_compact_flag(self) -> None:
-        """Ensure the options dict carries the compact flag for the JS side."""
+        """Make the options' compact flag (read by the JS side) follow the ``compact`` parameter."""
         if self.compact and not self.options.get("compact"):
             self.options = {**self.options, "compact": True}
         elif not self.compact and self.options.get("compact"):

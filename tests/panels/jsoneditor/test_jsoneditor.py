@@ -40,6 +40,16 @@ def test_jsoneditor_compact_toggle():
     assert "compact" not in editor.options
 
 
+def test_jsoneditor_compact_param_is_authoritative():
+    """A compact flag passed in the options follows the ``compact`` parameter."""
+    schema = {"type": "object"}
+    assert JsonEditor(compact=True, options={"schema": schema, "compact": True}).options == {
+        "schema": schema,
+        "compact": True,
+    }
+    assert JsonEditor(options={"schema": schema, "compact": True}).options == {"schema": schema}
+
+
 def test_jsoneditor_compact_preserved_on_set_schema():
     """set_schema should preserve the compact flag in options."""
     editor = JsonEditor(compact=True)

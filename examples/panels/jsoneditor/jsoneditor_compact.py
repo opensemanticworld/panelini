@@ -1,4 +1,4 @@
-"""Example: dense (compact) JsonEditor next to the default style, with a width slider."""
+"""Example: compact JsonEditor next to the default style, with a width slider."""
 
 import panel as pn
 import param
@@ -7,9 +7,9 @@ from panelini.panels.jsoneditor import JsonEditor
 
 pn.extension()
 
-# A schema with the shapes the dense style handles: plain values, objects in a list,
+# A schema with the shapes the compact style handles: plain values, objects in a list,
 # a list bounded by minItems/maxItems, and an empty list. All further features are
-# shown in jsoneditor_compact_features.py.
+# shown in jsoneditor_compact_features.py (the "All features" section of the docs page).
 SCHEMA = {
     "title": "Recipe",
     "type": "object",

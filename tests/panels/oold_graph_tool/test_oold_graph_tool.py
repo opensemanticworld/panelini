@@ -21,8 +21,8 @@ import panel as pn
 from panelini.panels.jsoneditor import JsonEditor
 from panelini.panels.monacoeditor import MonacoEditor
 from panelini.panels.oold_graph_tool.entity_adapter import EntityAdapter
-from panelini.panels.oold_graph_tool.oold_graph_tool import _cls_node_id
-from panelini.panels.oold_graph_tool.oold_schema import MISSING
+from panelini.panels.oold_graph_tool.oold_schema_utils import MISSING
+from panelini.panels.oold_graph_tool.utils import _cls_node_id
 
 # =====================================================================
 # 1. Instantiation and entity conversion
@@ -288,7 +288,7 @@ class TestSingleNodeEditing:
         tool.show_node_details(alice_iri)
 
         tool.current_node_oold_editor.value = {**tool.current_node_oold_editor.value, "age": 99}
-        tool.on_single_node_apply_changes(None)
+        tool._on_oold_form_apply(None)
 
         entity = tool.entity_dict[alice_iri]
         assert entity.get("age") == 99
@@ -300,7 +300,7 @@ class TestSingleNodeEditing:
         tool.show_node_details(alice_iri)
 
         tool.current_node_oold_editor.value = {**tool.current_node_oold_editor.value, "name": "Alice2"}
-        tool.on_single_node_apply_changes(None)
+        tool._on_oold_form_apply(None)
 
         entity = tool.entity_dict[alice_iri]
         assert entity.name == "Alice2"
@@ -315,7 +315,7 @@ class TestSingleNodeEditing:
         # Rename Alice -> Maya
         tool.show_node_details(alice_iri)
         tool.current_node_oold_editor.value = {**tool.current_node_oold_editor.value, "name": "Maya"}
-        tool.on_single_node_apply_changes(None)
+        tool._on_oold_form_apply(None)
 
         # Verify label in both node lists
         vis_label = next(n["label"] for n in tool.visjs_nodes if n["id"] == alice_iri)
@@ -1074,7 +1074,7 @@ class TestExpansionPolicy:
     def test_get_neighbors_via_relations(self, json_social_network):
         tool = json_social_network["tool"]
         alice_iri = json_social_network["alice"]["id"]
-        neighbors = tool._get_neighbors_via_relations(alice_iri, ["knows"])
+        neighbors, _ = tool._get_neighbors_via_relations(alice_iri, ["knows"])
         bob_iri = json_social_network["bob"]["id"]
         assert bob_iri in neighbors
 
@@ -1082,7 +1082,7 @@ class TestExpansionPolicy:
         tool = json_social_network["tool"]
         alice_iri = json_social_network["alice"]["id"]
         bob_iri = json_social_network["bob"]["id"]
-        neighbors = tool._get_neighbors_via_relations(alice_iri, ["-knows"])
+        neighbors, _ = tool._get_neighbors_via_relations(alice_iri, ["-knows"])
         charlie_iri = json_social_network["charlie"]["id"]
         assert bob_iri in neighbors or charlie_iri in neighbors or len(neighbors) >= 0
 
@@ -1472,8 +1472,7 @@ class TestVisualizationConfig:
 
     def test_build_size_transformer(self, json_social_network):
         tool = json_social_network["tool"]
-        tool.property_mappings["size"] = "age"
-        tf = tool._build_size_transformer()
+        tf = tool._build_size_transformer("age")
         result = tf(30)
         assert isinstance(result, (int, float))
         assert 10 <= result <= 50
@@ -1482,8 +1481,7 @@ class TestVisualizationConfig:
         tool = json_social_network["tool"]
         tool._available_properties = None
         tool._discover_available_properties()
-        tool.property_mappings["color"] = "entity_type"
-        mapper = tool._build_color_mapper()
+        mapper = tool._build_color_mapper("entity_type")
         result = mapper("Person")
         assert isinstance(result, str)
 
@@ -2802,7 +2800,7 @@ class TestPydanticBackwardCompat:
 
         val = tool.current_node_oold_editor.value
         tool.current_node_oold_editor.value = {**val, "age": 100}
-        tool.on_single_node_apply_changes(None)
+        tool._on_oold_form_apply(None)
 
         assert tool.entity_dict[alice_iri].get("age") == 100
 

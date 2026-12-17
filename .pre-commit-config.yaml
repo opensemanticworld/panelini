@@ -10,8 +10,9 @@ repos:
       - id: check-yaml
       - id: check-json
         exclude: ^.devcontainer/devcontainer.json
+      # Vendored OO-LD / JSON Schema meta-schemas stay byte-identical to upstream.
       - id: pretty-format-json
-        exclude: ^.devcontainer/devcontainer.json
+        exclude: ^.devcontainer/devcontainer.json|/oold_graph_tool/meta/
         args: [--autofix, --no-sort-keys]
       # Generated bundles are excluded from the fixers: minified code may legitimately end
       # a line inside a template literal with whitespace, and rewriting it would corrupt

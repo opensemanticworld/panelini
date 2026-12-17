@@ -139,7 +139,8 @@ def _classify_json_schema(
         if len(non_null) < len(branches):
             is_optional = True
         if non_null:
-            inner = non_null[0]
+            # Boolean schemas (``true``) accept any value, like ``{}``
+            inner = non_null[0] if isinstance(non_null[0], dict) else {}
         else:
             return ("null", False, True)
     else:
@@ -195,14 +196,6 @@ class OOLDSchemaIntrospector:
         # derive a short name from the IRI
         local = iri.rsplit("/", 1)[-1].rsplit("#", 1)[-1]
         return local.removesuffix(".json").removesuffix(".schema") or "Unknown"
-
-    @staticmethod
-    def get_context(schema: dict) -> list | dict | None:
-        return schema.get("@context")
-
-    @staticmethod
-    def get_default_properties(schema: dict) -> list[str]:
-        return schema.get("defaultProperties", [])
 
     @staticmethod
     def get_parent_schema_refs(schema: dict) -> list[str]:

@@ -1,4 +1,4 @@
-"""Playwright test: dense (compact) JsonEditor list controls and resizing."""
+"""Playwright test: compact JsonEditor list controls and resizing."""
 
 import copy
 

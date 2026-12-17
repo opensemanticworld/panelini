@@ -1,6 +1,6 @@
-"""Example: every layout feature of the dense (compact) JsonEditor, next to the default style.
+"""Example: every layout feature of the compact JsonEditor, next to the default style.
 
-Each field's description names the feature it shows (in the dense style, plain values
+Each field's description names the feature it shows (in the compact style, plain values
 show it as a hover tooltip, lists and objects under their header). The simpler starting point is jsoneditor_compact.py.
 """
 
@@ -41,7 +41,7 @@ SCHEMA = {
         # Alternative shapes (anyOf/oneOf): the choice sits next to the field name
         "source": {
             "title": "Source",
-            "description": "anyOf: a website, a book, or anything else (free-form, edited as JSON)",
+            "description": "anyOf: a website, a book, or anything else (a free-form object)",
             "anyOf": [
                 {"type": "string", "title": "Website", "format": "uri"},
                 {

@@ -221,7 +221,7 @@ Bases: {py:obj}`panel.custom.AnyWidgetComponent`
 
 ````
 
-````{py:method} set_active_node(key: str) -> None
+````{py:method} set_active_node(key: str, no_events: bool = False) -> None
 :canonical: panelini.panels.wunderbaum.wunderbaum.Wunderbaum.set_active_node
 
 ```{autodoc2-docstring} panelini.panels.wunderbaum.wunderbaum.Wunderbaum.set_active_node

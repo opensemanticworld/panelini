@@ -1,14 +1,14 @@
-# Dense JSON editor
+# Compact JSON editor
 
 ```{image} /_static/media/jsoneditor/jsoneditor_compact_feature.png
-:alt: dense JsonEditor next to the default style, with a width slider
+:alt: compact JsonEditor next to the default style, with a width slider
 :class: docs-media
 ```
 
 **Source:** [`examples/panels/jsoneditor/jsoneditor_compact.py`](https://github.com/opensemanticworld/panelini/blob/main/examples/panels/jsoneditor/jsoneditor_compact.py)
 **Test:** [`tests/panels/jsoneditor/examples/test_jsoneditor_compact.py`](https://github.com/opensemanticworld/panelini/blob/main/tests/panels/jsoneditor/examples/test_jsoneditor_compact.py)
 
-`JsonEditor(compact=True)` switches the form to a dense layout for side panels and other tight spaces: label and value share one line, descriptions become hover tooltips, and collapse toggles are plain chevrons. The same schema is rendered in the default style next to it for comparison. Drag the slider to see how both layouts reflow with the width.
+`JsonEditor(compact=True)` switches the form to a compact layout for side panels and other tight spaces: label and value share one line, descriptions become hover tooltips, and collapse toggles are plain chevrons. The same schema is rendered in the default style next to it for comparison. Drag the slider to see how both layouts reflow with the width.
 
 Lists get a fixed set of row actions in a right-hand column, so all value fields end at the same position:
 
@@ -73,11 +73,31 @@ app = pn.Column(width_slider, pn.Row(compact_editor, default_editor))
 This example runs entirely in your browser via Pyodide. The first load downloads packages, so give it a few seconds.
 
 ```{raw} html
-<iframe class="pf-live" src="../../_static/portfolio/apps/jsoneditor/jsoneditor_compact.html" title="Dense JSON editor" loading="lazy"></iframe>
+<iframe class="pf-live" src="../../_static/portfolio/apps/jsoneditor/jsoneditor_compact.html" title="Compact JSON editor" loading="lazy"></iframe>
 <p><a href="../../_static/portfolio/apps/jsoneditor/jsoneditor_compact.html" target="_blank" rel="noopener">Open fullscreen</a></p>
+```
+
+## All features
+
+**Source:** [`examples/panels/jsoneditor/jsoneditor_compact_features.py`](https://github.com/opensemanticworld/panelini/blob/main/examples/panels/jsoneditor/jsoneditor_compact_features.py)
+**Test:** [`tests/panels/jsoneditor/examples/test_jsoneditor_compact_features.py`](https://github.com/opensemanticworld/panelini/blob/main/tests/panels/jsoneditor/examples/test_jsoneditor_compact_features.py)
+
+A second example shows how the compact layout renders the other shapes and layouts json-editor offers. Each field's description names the feature it shows.
+
+| Field | Schema | Compact rendering |
+|---|---|---|
+| Source | `anyOf` | The choice (Website / Book / Other) is a small control next to the field name, because it changes the field's shape rather than a value. The chosen shape's fields follow in the value column. An object without declared properties ("Other") is edited as an object: the properties menu adds keys, each with its own type choice. |
+| Ingredients | `"format": "table"` | One line per item with column headers. The row actions are the same as in other lists and sit in the same right-hand column. |
+| Variations | `"format": "tabs"` | One small tab per item, named by `headerTemplate`. The tab list stays beside the item whatever the window width. |
+| Details | `"format": "categories"` | Plain values in a "Basic" tab, objects and lists in their own tabs. The open tab stays open while you edit. |
+| Nutrition | `"format": "grid"` | Fields share a line according to `options.grid_columns` once the editor is at least 560px wide, and stack below that. |
+| Equipment | `"format": "checkbox"` | A multi-select list of enum values, with the options inline in the value column. |
+
+```{raw} html
+<iframe class="pf-live" src="../../_static/portfolio/apps/jsoneditor/jsoneditor_compact_features.html" title="Compact JSON editor: all features" loading="lazy"></iframe>
+<p><a href="../../_static/portfolio/apps/jsoneditor/jsoneditor_compact_features.html" target="_blank" rel="noopener">Open fullscreen</a></p>
 ```
 
 ## See also
 
-- {doc}`jsoneditor_compact_features`: the compact layout with alternative shapes, tables, tabs, categories, grids and checkbox lists
 - {doc}`../../panels/jsoneditor`

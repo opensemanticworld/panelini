@@ -1,0 +1,10 @@
+<div id="split" class="split">
+  <div id="leftpane" class="split-pane split-left">${left}</div>
+  <div id="handle" class="split-handle" tabindex="0" role="separator" aria-orientation="vertical"
+       onpointerdown="${script('start_drag')}" ondblclick="${script('toggle')}"
+       onkeydown="${script('key')}">
+    <button id="toggle" class="split-toggle" type="button"
+            onpointerdown="${script('stop')}" onclick="${script('toggle')}"></button>
+  </div>
+  <div id="rightpane" class="split-pane split-right">${right}</div>
+</div>

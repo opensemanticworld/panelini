@@ -3,6 +3,7 @@
 from io import StringIO
 from typing import Any, Optional
 
+import numpy as np
 import panel as pn
 
 from .split_layout import SplitLayout
@@ -500,23 +501,12 @@ class GraphDetailTool:
             self.set_all_tabulator.value = set_all_df
 
     def _convert_to_python_type(self, value: Any) -> Any:
-        """
-        Convert numpy/pandas types to native Python types for JSON serialization.
-        """
-        import numpy as np
-
-        if isinstance(value, (np.integer, np.int64, np.int32)):
-            return int(value)
-        elif isinstance(value, (np.floating, np.float64, np.float32)):
-            return float(value)
-        elif isinstance(value, (np.bool_, bool)):
-            return bool(value)
-        elif isinstance(value, (np.str_, str)):
-            return str(value)
-        elif pd.isna(value):
+        """Convert numpy/pandas scalars to plain Python values for JSON serialization."""
+        if isinstance(value, np.generic):  # np.int64, np.float32, np.bool_, np.str_, ...
+            value = value.item()
+        if pd.api.types.is_scalar(value) and pd.isna(value):  # NaN, None, pd.NA, NaT
             return None
-        else:
-            return value
+        return value  # lists/dicts pass through unchanged
 
     def _show_csv_visualization(self, data_url: str) -> None:
         """Show CSV data visualization with table and plot.

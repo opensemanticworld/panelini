@@ -21,7 +21,7 @@ from panelini.panels.oold_graph_tool.oold_graph_tool import (
     OOLDGraphDetailTool,
     SingleNodeExpansionPolicy,
 )
-from panelini.panels.oold_graph_tool.oold_schema import (
+from panelini.panels.oold_graph_tool.oold_schema_utils import (
     MISSING,
     OOLDSchemaIntrospector,
     PropertyInfo,

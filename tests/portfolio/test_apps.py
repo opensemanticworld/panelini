@@ -46,6 +46,7 @@ _CATEGORY_SELECTOR = {
     # prompt box is the signature widget.
     "ai": "textarea",
     "monacoeditor": ".monaco-editor",
+    "oold_graph": ".vis-network canvas",
 }
 
 # First load fetches Pyodide + wheels over the network; keep this well above a normal
