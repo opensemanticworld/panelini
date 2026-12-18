@@ -84,43 +84,54 @@ edges = [
     {"from": 5, "to": 10},
 ]
 
-# Build the app at module level so it can be served, tested, and converted to a
-# standalone browser app. The rotation runs on a periodic callback rather than a
-# blocking loop, so it animates under `panel serve` and in the browser (Pyodide)
-# alike; a `while True` loop would freeze the single-threaded WASM runtime.
-visnetwork_panel = VisNetwork(nodes=nodes, edges=edges, sizing_mode="stretch_both")
-
-vel_slider = pn.widgets.FloatSlider(label="Velocity", start=-20, end=20, value=1)
-radius_slider = pn.widgets.FloatSlider(label="Radius", start=0, end=500, value=r)
-
-app = pn.Column(visnetwork_panel, vel_slider, radius_slider)
-
-_anim = {"phi": phi_0, "t": time.time()}
 _offsets = (0.0, phi_1, phi_2, phi_3, phi_4)
 
 
-def rotate() -> None:
-    """Advance the ring by one frame and push the new positions to the graph."""
-    now = time.time()
-    _anim["phi"] += vel_slider.value * (now - _anim["t"])
-    _anim["t"] = now
-    radius = radius_slider.value
-    ring = [
-        {
-            **node,
-            "x": radius * np.cos(_anim["phi"] + offset),
-            "y": radius * np.sin(_anim["phi"] + offset),
-        }
-        for node, offset in zip(nodes[:5], _offsets, strict=True)
-    ]
-    visnetwork_panel.nodes = ring + nodes[5:]
+def create_app() -> pn.Column:
+    """Build the graph and sliders and start the rotation for the current session.
+
+    The rotation runs on a periodic callback rather than a blocking loop, so it animates
+    under ``panel serve`` and in the browser (Pyodide) alike; a ``while True`` loop would
+    freeze the single-threaded WASM runtime. The callback must be started inside a
+    session: started at import time, outside any session and event loop, Panel accepts
+    it but never schedules it.
+    """
+    visnetwork_panel = VisNetwork(nodes=nodes, edges=edges, sizing_mode="stretch_both")
+    vel_slider = pn.widgets.FloatSlider(label="Velocity", start=-20, end=20, value=1)
+    radius_slider = pn.widgets.FloatSlider(label="Radius", start=0, end=500, value=r)
+    anim = {"phi": phi_0, "t": time.time()}
+
+    def rotate() -> None:
+        """Advance the ring by one frame and push the new positions to the graph."""
+        now = time.time()
+        anim["phi"] += vel_slider.value * (now - anim["t"])
+        anim["t"] = now
+        radius = radius_slider.value
+        ring = [
+            {
+                **node,
+                "x": radius * np.cos(anim["phi"] + offset),
+                "y": radius * np.sin(anim["phi"] + offset),
+            }
+            for node, offset in zip(nodes[:5], _offsets, strict=True)
+        ]
+        visnetwork_panel.nodes = ring + nodes[5:]
+
+    def start_rotation() -> None:
+        pn.state.add_periodic_callback(rotate, period=50)
+
+    pn.state.onload(start_rotation)
+    return pn.Column(visnetwork_panel, vel_slider, radius_slider)
 
 
-def _start_rotation() -> None:
-    pn.state.add_periodic_callback(rotate, period=50)
+# Module-level app: `panel serve` and the Pyodide build run this module inside the
+# session, so the rotation starts there.
+app = create_app()
 
-
-pn.state.onload(_start_rotation)
+if pn.state.served:
+    app.servable()
 
 if __name__ == "__main__":
-    pn.serve(app)
+    # A plain `python` run imports this module outside any session: build one app per
+    # browser session instead, so each session starts its own rotation.
+    pn.serve(create_app)

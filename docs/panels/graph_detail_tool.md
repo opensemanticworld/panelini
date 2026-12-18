@@ -41,7 +41,7 @@ graph LR
   - CSV data (interactive table + Plotly charts)
   - PDF documents
   - Plain text
-- **Multi-node selection**: Select multiple nodes to see a comparison table with bulk editing
+- **Multi-node selection**: Select multiple nodes to see a comparison table with bulk editing; the tables scale with the splitter
 - **Drag position tracking**: Node positions are automatically updated on drag
 
 ## Usage

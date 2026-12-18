@@ -12,12 +12,16 @@ nodes = [
         "label": "Drop an Image File into the graph-widget",
         "shape": "ellipse",
         "color": "green",
+        "x": -150,  # start apart: two edgeless nodes would otherwise settle on top of each other
+        "y": 0,
     },
     {
         "id": 2,
         "label": "Drop a csv File into the graph-widget",
         "shape": "ellipse",
         "color": "green",
+        "x": 150,
+        "y": 0,
     },
 ]
 

@@ -45,7 +45,7 @@
 
 ````
 
-`````{py:class} JsonEditor(**params)
+`````{py:class} JsonEditor(**params: typing.Any)
 :canonical: panelini.panels.jsoneditor.jsoneditor.JsonEditor
 
 Bases: {py:obj}`panel.custom.AnyWidgetComponent`
@@ -85,6 +85,16 @@ Bases: {py:obj}`panel.custom.AnyWidgetComponent`
    'Boolean(...)'
 
 ```{autodoc2-docstring} panelini.panels.jsoneditor.jsoneditor.JsonEditor.ready
+```
+
+````
+
+````{py:attribute} compact
+:canonical: panelini.panels.jsoneditor.jsoneditor.JsonEditor.compact
+:value: >
+   'Boolean(...)'
+
+```{autodoc2-docstring} panelini.panels.jsoneditor.jsoneditor.JsonEditor.compact
 ```
 
 ````

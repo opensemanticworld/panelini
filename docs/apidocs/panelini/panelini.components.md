@@ -13,6 +13,6 @@
 :titlesonly:
 :maxdepth: 1
 
-panelini.components.user_badge
 panelini.components.local_storage
+panelini.components.user_badge
 ```

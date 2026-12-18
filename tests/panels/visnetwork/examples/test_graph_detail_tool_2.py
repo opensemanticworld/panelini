@@ -27,11 +27,11 @@ def test_component(page: Page, port):
 
     assert page.locator(".vis-network canvas").first.is_visible()
 
-    # Select a node and open Details: the bare graph is two unlabelled-looking
+    # Select a node and open Node Style: the bare graph is two unlabelled-looking
     # drop targets, so the shot needs the detail pane populated to show anything.
     x, y = node_dom_pos(page, 1)
     page.mouse.click(x, y)
-    page.locator(".bk-tab", has_text="Details").first.click()
+    page.locator(".bk-tab", has_text="Node Style").first.click()
     page.get_by_text("Node ID: 1").first.wait_for()
 
     stop_server(server)

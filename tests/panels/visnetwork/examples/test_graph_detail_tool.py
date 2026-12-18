@@ -10,7 +10,7 @@ from panelini.testing import node_dom_pos, stop_server, vn_wait
 
 @pytest.mark.media(role="overview", capture="gif", viewport=(1440, 860))
 def test_click_node_shows_details(page: Page, port):
-    """Clicking a node fills the Details tab with its Node ID heading."""
+    """Clicking a node fills the Node Style tab with its Node ID heading."""
     # GraphDetailTool duck-types as a Viewer (has __panel__) but does not
     # subclass panel.viewable.Viewer, so it does not satisfy serve()'s
     # TViewableFuncOrPath union. Fixing the base class lives in src/, out of
@@ -27,10 +27,10 @@ def test_click_node_shows_details(page: Page, port):
     x, y = node_dom_pos(page, 1)  # Alpha
     page.mouse.click(x, y)
 
-    # Select Details explicitly: the tool only auto-switches when a node has no
+    # Select Node Style explicitly: the tool only auto-switches when a node has no
     # visualizations, so without this the clip ends on the empty Visualization tab.
-    page.locator(".bk-tab", has_text="Details").first.click()
+    page.locator(".bk-tab", has_text="Node Style").first.click()
     page.get_by_text("Node ID: 1").first.wait_for()
-    time.sleep(1.0)  # hold on the populated Details pane
+    time.sleep(1.0)  # hold on the populated Node Style pane
 
     stop_server(server)

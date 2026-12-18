@@ -41,6 +41,12 @@ Accessible ARIA treegrid with cell editors, undo, cross-pane drag, and lazy load
 High-level workspace that composes VisNetwork + JsonEditor with a detail pane.
 :::
 
+:::{grid-item-card} OOLDGraphDetailTool
+:link: oold_graph_tool
+:link-type: doc
+Graph of OO-LD entities, classes and schemas: explore, edit, create subclasses and instances, map properties to visuals.
+:::
+
 :::{grid-item-card} AiChat
 :link: ai
 :link-type: doc

@@ -159,6 +159,16 @@ Bases: {py:obj}`panel.custom.AnyWidgetComponent`
 
 ````
 
+````{py:attribute} decorations
+:canonical: panelini.panels.monacoeditor.monacoeditor.MonacoEditor.decorations
+:value: >
+   'List(...)'
+
+```{autodoc2-docstring} panelini.panels.monacoeditor.monacoeditor.MonacoEditor.decorations
+```
+
+````
+
 ````{py:method} get_json() -> typing.Any
 :canonical: panelini.panels.monacoeditor.monacoeditor.MonacoEditor.get_json
 

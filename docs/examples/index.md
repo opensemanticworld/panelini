@@ -33,6 +33,13 @@ Local schema validation in the editor that powers VS Code.
 Interactive network graphs with context menus and drag interactions.
 :::
 
+:::{grid-item-card} OO-LD Graph
+:link: oold_graph/index
+:link-type: doc
+:img-top: /_static/media/oold_graph_tool/oold_subclass_feature.webp
+Explore, edit and extend OO-LD data and schemas in one graph.
+:::
+
 :::{grid-item-card} Wunderbaum
 :link: wunderbaum/index
 :link-type: doc
@@ -80,4 +87,5 @@ Every example under `examples/panels/` is exercised by a Playwright test that im
 ```bash
 make test-ui         # UI tests only
 make docs-media      # re-record the screen captures
+make docs-media-sub MEDIA=tests/panels/oold_graph_tool/examples/test_oold_subclass_media.py  # just one
 ```

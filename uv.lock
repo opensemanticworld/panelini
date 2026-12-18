@@ -2514,6 +2514,12 @@ ai-osw = [
     { name = "python-dotenv" },
     { name = "sparqlwrapper" },
 ]
+oold-graph = [
+    { name = "matplotlib" },
+    { name = "oold" },
+    { name = "pandas" },
+    { name = "rdflib" },
+]
 plotting = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.3.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -2579,10 +2585,13 @@ requires-dist = [
     { name = "langchain-core", marker = "extra == 'ai'", specifier = ">=1.7" },
     { name = "langchain-openai", marker = "extra == 'ai'", specifier = ">=1.7" },
     { name = "llm-sandbox", extras = ["docker"], marker = "extra == 'ai-llm-sandbox'", specifier = ">=0.2" },
+    { name = "matplotlib", marker = "extra == 'oold-graph'", specifier = ">=3.7" },
     { name = "numpy", marker = "extra == 'plotting'", specifier = ">=1.24.0" },
     { name = "numpy", marker = "extra == 'standard'", specifier = ">=1.24.0" },
+    { name = "oold", marker = "extra == 'oold-graph'", specifier = ">=0.14" },
     { name = "osw", marker = "extra == 'ai-osw'", specifier = ">=1.0" },
     { name = "pandas", marker = "extra == 'ai-osw'", specifier = ">=2.0.0" },
+    { name = "pandas", marker = "extra == 'oold-graph'", specifier = ">=2.0.0" },
     { name = "pandas", marker = "extra == 'plotting'", specifier = ">=2.0.0" },
     { name = "pandas", marker = "extra == 'standard'", specifier = ">=2.0.0" },
     { name = "panel", specifier = ">=1.9.0" },
@@ -2594,9 +2603,10 @@ requires-dist = [
     { name = "python-dotenv", marker = "extra == 'ai'", specifier = ">=1.0.0" },
     { name = "python-dotenv", marker = "extra == 'ai-osw'", specifier = ">=1.0.0" },
     { name = "pyyaml", marker = "extra == 'ai'", specifier = ">=6.0" },
+    { name = "rdflib", marker = "extra == 'oold-graph'", specifier = ">=7.0" },
     { name = "sparqlwrapper", marker = "extra == 'ai-osw'", specifier = ">=2.0" },
 ]
-provides-extras = ["plotting", "standard", "ai", "ai-drawio", "ai-llm-sandbox", "ai-osw"]
+provides-extras = ["plotting", "standard", "ai", "ai-drawio", "ai-llm-sandbox", "ai-osw", "oold-graph"]
 
 [package.metadata.requires-dev]
 dev = [

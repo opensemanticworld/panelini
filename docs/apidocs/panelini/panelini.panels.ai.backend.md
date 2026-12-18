@@ -75,10 +75,28 @@
 
 ````
 
-````{py:method} update_temperature(temperature: float) -> None
-:canonical: panelini.panels.ai.backend.AiBackend.update_temperature
+````{py:property} reasoning_effort_levels
+:canonical: panelini.panels.ai.backend.AiBackend.reasoning_effort_levels
+:type: tuple[str, ...]
 
-```{autodoc2-docstring} panelini.panels.ai.backend.AiBackend.update_temperature
+```{autodoc2-docstring} panelini.panels.ai.backend.AiBackend.reasoning_effort_levels
+```
+
+````
+
+````{py:property} reasoning_effort
+:canonical: panelini.panels.ai.backend.AiBackend.reasoning_effort
+:type: str | None
+
+```{autodoc2-docstring} panelini.panels.ai.backend.AiBackend.reasoning_effort
+```
+
+````
+
+````{py:method} update_reasoning_effort(level: str) -> None
+:canonical: panelini.panels.ai.backend.AiBackend.update_reasoning_effort
+
+```{autodoc2-docstring} panelini.panels.ai.backend.AiBackend.update_reasoning_effort
 ```
 
 ````

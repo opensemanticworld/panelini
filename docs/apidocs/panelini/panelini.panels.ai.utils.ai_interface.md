@@ -58,7 +58,7 @@
 
 ````
 
-`````{py:class} AiInterface(provider: panelini.panels.ai.utils.config.ProviderConfig, model_name: str | panelini.panels.ai.utils.config.ModelConfig, temperature: float = 0.7, max_tokens: int = 4096, tools: list[langchain_core.tools.BaseTool] | None = None, system_message: str | None = None)
+`````{py:class} AiInterface(provider: panelini.panels.ai.utils.config.ProviderConfig, model_name: str | panelini.panels.ai.utils.config.ModelConfig, temperature: float = 0.7, max_tokens: int = 4096, tools: list[langchain_core.tools.BaseTool] | None = None, system_message: str | None = None, reasoning_effort: str | None = None)
 :canonical: panelini.panels.ai.utils.ai_interface.AiInterface
 
 ```{autodoc2-docstring} panelini.panels.ai.utils.ai_interface.AiInterface
@@ -106,7 +106,7 @@
 
 `````
 
-````{py:function} create_interface(provider: panelini.panels.ai.utils.config.ProviderConfig, model: str | panelini.panels.ai.utils.config.ModelConfig, temperature: float = 0.7, max_tokens: int = 4096, system_message: str | None = None, tools: list[langchain_core.tools.BaseTool] | None = None) -> panelini.panels.ai.utils.ai_interface.AiInterface
+````{py:function} create_interface(provider: panelini.panels.ai.utils.config.ProviderConfig, model: str | panelini.panels.ai.utils.config.ModelConfig, temperature: float = 0.7, max_tokens: int = 4096, system_message: str | None = None, tools: list[langchain_core.tools.BaseTool] | None = None, reasoning_effort: str | None = None) -> panelini.panels.ai.utils.ai_interface.AiInterface
 :canonical: panelini.panels.ai.utils.ai_interface.create_interface
 
 ```{autodoc2-docstring} panelini.panels.ai.utils.ai_interface.create_interface

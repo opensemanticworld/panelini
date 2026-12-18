@@ -57,6 +57,7 @@ export default {
       ctxY: 0,
       ctxElementType: null,
       ctxElementId: null,
+      ctxTargetIds: [],
       ctxMenuItems: [],
       // Track duplicated nodes during Ctrl+drag
       _duplicatedNodeIds: [],
@@ -182,24 +183,52 @@ export default {
             strokeColor: "#ffffff"
           },
           smooth: {
-            type: "continuous"
+            type: "dynamic"
           }
         },
         physics: {
           enabled: true,
-          solver: "forceAtlas2Based",
-          forceAtlas2Based: {
-            gravitationalConstant: -200,
-            centralGravity: 0.005,
-            springLength: 80,
-            springConstant: 0.05,
-            damping: 0.4,
-            avoidOverlap: 1
-          },
+          solver: "barnesHut",
+          maxVelocity: 50,
+          minVelocity: 0.1,
+          timestep: 0.5,
+          adaptiveTimestep: true,
           stabilization: {
             enabled: true,
-            iterations: 200,
-            updateInterval: 25
+            iterations: 190,
+            updateInterval: 25,
+            fit: true
+          },
+          forceAtlas2Based: {
+            gravitationalConstant: -55,
+            centralGravity: 0.005,
+            springLength: 86,
+            springConstant: 0.1,
+            damping: 0.9,
+            avoidOverlap: 1
+          },
+          barnesHut: {
+            gravitationalConstant: -2000,
+            centralGravity: 0.3,
+            springLength: 120,
+            springConstant: 0.152,
+            damping: 0.2,
+            avoidOverlap: 0.1
+          },
+          repulsion: {
+            nodeDistance: 115,
+            centralGravity: 0.2,
+            springLength: 200,
+            springConstant: 0.05,
+            damping: 0.09
+          },
+          hierarchicalRepulsion: {
+            nodeDistance: 120,
+            centralGravity: 0,
+            springLength: 100,
+            springConstant: 0.01,
+            damping: 0.09,
+            avoidOverlap: 0
           }
         }
       };
@@ -316,6 +345,24 @@ export default {
           const edge = this.edgesDataSet.get(elementId);
           callbackNameDict = edge?.callback_name_dict;
         }
+
+        // Right-click inside a multi-selection: the menu acts on every selected element.
+        // Its entries are the union of the selected elements' entries, minus single-form actions.
+        let targetIds = elementId !== null ? [elementId] : [];
+        if (elementType === 'node') {
+          const sel = network.getSelectedNodes();
+          if (sel.length > 1 && sel.includes(elementId)) {
+            targetIds = sel;
+            callbackNameDict = this.unionCallbackDicts(sel.map(id => nodesDataSet.get(id)));
+          }
+        } else if (elementType === 'edge') {
+          const sel = network.getSelectedEdges();
+          if (network.getSelectedNodes().length === 0 && sel.length > 1 && sel.includes(elementId)) {
+            targetIds = sel;
+            callbackNameDict = this.unionCallbackDicts(sel.map(id => this.edgesDataSet.get(id)));
+          }
+        }
+        this.ctxTargetIds = targetIds;
 
         // Show menu if callback_name_dict exists and has items
         if (callbackNameDict && Object.keys(callbackNameDict).length > 0) {
@@ -521,8 +568,19 @@ export default {
     },
 
     emitNodesAndEdges() {
-      // Strip title (DOM element, not JSON-serializable) -- regenerable from json_data
-      const nodes = this.nodesDataSet.get().map(({ title, ...rest }) => rest);
+      // Sync current physics positions into the DataSet so the round-trip
+      // through Python doesn't snap nodes back to their initial x/y.
+      const network = this.network;
+      const nodes = this.nodesDataSet.get().map(({ title, ...rest }) => {
+        if (network) {
+          try {
+            const pos = network.getPosition(rest.id);
+            rest.x = pos.x;
+            rest.y = pos.y;
+          } catch (e) { /* node may not exist in network yet */ }
+        }
+        return rest;
+      });
       this.$emit('change:nodes', nodes);
       this.$emit('change:edges', this.edgesDataSet.get());
     },
@@ -1105,17 +1163,34 @@ export default {
       });
     },
 
+    unionCallbackDicts(elements) {
+      // Ordered union (first seen wins) of callback_name_dict entries; actions that open a
+      // single-element form make no sense for several elements.
+      const singleOnly = (id) =>
+        id === 'edit_value' || id.startsWith('create_');
+      const union = {};
+      for (const element of elements) {
+        const dict = element?.callback_name_dict || {};
+        for (const [actionId, label] of Object.entries(dict)) {
+          if (!singleOnly(actionId) && !(actionId in union)) union[actionId] = label;
+        }
+      }
+      return union;
+    },
+
     hideContextMenu() {
       this.ctxVisible = false;
       this.ctxMenuItems = [];
       this.ctxElementType = null;
       this.ctxElementId = null;
+      this.ctxTargetIds = [];
     },
 
     onContextMenuItem(actionId) {
       // Capture values before hiding menu
       const elementType = this.ctxElementType;
       const elementId = this.ctxElementId;
+      const elementIds = this.ctxTargetIds.length ? [...this.ctxTargetIds] : [elementId];
 
       // Hide menu
       this.hideContextMenu();
@@ -1126,6 +1201,7 @@ export default {
         event_params: {
           element_type: elementType,
           element_id: elementId,
+          element_ids: elementIds,
           action_id: actionId
         }
       });

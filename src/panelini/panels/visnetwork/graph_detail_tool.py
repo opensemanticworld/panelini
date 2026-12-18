@@ -3,8 +3,10 @@
 from io import StringIO
 from typing import Any, Optional
 
+import numpy as np
 import panel as pn
 
+from .split_layout import SplitLayout
 from .utils import data_url_to_bytes
 from .visnetwork import VisNetwork
 
@@ -57,7 +59,7 @@ class GraphDetailTool:
         self.nodes = nodes if nodes is not None else []
         self.edges = edges if edges is not None else []
         self.current_node_jsoneditor: Optional[pn.widgets.JSONEditor] = None
-        self._panel: Optional[pn.Row] = None
+        self._panel: Optional[SplitLayout] = None
         self.visnetwork_panel: VisNetwork
         self.disable_edit_button: pn.widgets.Button
         self.add_node_button: pn.widgets.Button
@@ -94,21 +96,39 @@ class GraphDetailTool:
             network_event_callback=self.network_event_callback,
         )
 
-        self.graph_col = pn.Column(self.edit_row, self.visnetwork_panel)
+        self.graph_col = pn.Column(
+            self.edit_row,
+            self.visnetwork_panel,
+            sizing_mode="stretch_both",
+        )
 
         # Detail panels
         self.visualizations_col = pn.Column(
             pn.pane.Markdown("## Click on node for Visualizations"),
             name="Visualization",
+            sizing_mode="stretch_width",
         )
         self.detail_col = pn.Column(
             pn.pane.Markdown("## Click on a node to see details"),
-            name="Details",
+            name="Node Style",
+            sizing_mode="stretch_width",
         )
 
-        self.detail_tabs = pn.Tabs(self.visualizations_col, self.detail_col)
+        self.detail_tabs = pn.Tabs(
+            self.visualizations_col,
+            self.detail_col,
+            sizing_mode="stretch_both",
+        )
 
-        self._panel = pn.Row(self.graph_col, self.detail_tabs)
+        # Graph left, tabs right: the divider can be dragged and the tabs collapsed
+        self._panel = SplitLayout(
+            self.graph_col,
+            self.detail_tabs,
+            right_width=420,
+            min_right_width=250,
+            min_left_width=300,
+            sizing_mode="stretch_both",
+        )
 
     def network_event_callback(self, event_name: str, event_params_dict: dict[str, Any]) -> None:
         """Callback for network events from the VisNetwork component.
@@ -307,7 +327,8 @@ class GraphDetailTool:
                 "shape": {"type": "input"},
                 "color": {"type": "input"},
             },
-            width=700,
+            sizing_mode="stretch_width",
+            layout="fit_columns",
             height=min(400, 50 + len(node_ids) * 30),
         )
 
@@ -349,7 +370,8 @@ class GraphDetailTool:
                 "shape": {"type": "input"},
                 "color": {"type": "input"},
             },
-            width=700,
+            sizing_mode="stretch_width",
+            layout="fit_columns",
             height=100,
         )
 
@@ -481,23 +503,12 @@ class GraphDetailTool:
             self.set_all_tabulator.value = set_all_df
 
     def _convert_to_python_type(self, value: Any) -> Any:
-        """
-        Convert numpy/pandas types to native Python types for JSON serialization.
-        """
-        import numpy as np
-
-        if isinstance(value, (np.integer, np.int64, np.int32)):
-            return int(value)
-        elif isinstance(value, (np.floating, np.float64, np.float32)):
-            return float(value)
-        elif isinstance(value, (np.bool_, bool)):
-            return bool(value)
-        elif isinstance(value, (np.str_, str)):
-            return str(value)
-        elif pd.isna(value):
+        """Convert numpy/pandas scalars to plain Python values for JSON serialization."""
+        if isinstance(value, np.generic):  # np.int64, np.float32, np.bool_, np.str_, ...
+            value = value.item()
+        if pd.api.types.is_scalar(value) and pd.isna(value):  # NaN, None, pd.NA, NaT
             return None
-        else:
-            return value
+        return value  # lists/dicts pass through unchanged
 
     def _show_csv_visualization(self, data_url: str) -> None:
         """Show CSV data visualization with table and plot.
@@ -606,6 +617,6 @@ class GraphDetailTool:
         except Exception as e:
             self.visualizations_col.append(pn.pane.Markdown(f"*Error loading PDF: {e}*"))
 
-    def __panel__(self) -> Optional[pn.Row]:
+    def __panel__(self) -> Optional[SplitLayout]:
         """Return the Panel object for display."""
         return self._panel
