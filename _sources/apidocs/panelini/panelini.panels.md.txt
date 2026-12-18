@@ -1,0 +1,24 @@
+# {py:mod}`panelini.panels`
+
+```{py:module} panelini.panels
+```
+
+```{autodoc2-docstring} panelini.panels
+:allowtitles:
+```
+
+## Subpackages
+
+```{toctree}
+:titlesonly:
+:maxdepth: 3
+
+panelini.panels.jsoneditor
+panelini.panels.oold_graph_tool
+panelini.panels.visnetwork
+panelini.panels.monacoeditor
+panelini.panels.wunderbaum
+panelini.panels.ai
+panelini.panels.tanstack
+panelini.panels.terminalmirror
+```
