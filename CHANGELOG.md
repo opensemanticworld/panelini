@@ -5,6 +5,48 @@ are not tracked here; see the git log for that history.
 
 <!-- version list -->
 
+## v1.5.0 (2026-12-18)
+
+### Bug Fixes
+
+- **visnetwork**: Start the graph_detail_tool_2 example nodes apart so physics cannot stack them
+  ([`156c088`](https://github.com/opensemanticworld/panelini/commit/156c08870588e8fd75d5e4b5e4922415f0f71445))
+
+### Continuous Integration
+
+- Bump codecov-action to v7 (Node 24 github-script)
+  ([`d26efa7`](https://github.com/opensemanticworld/panelini/commit/d26efa709d2a28b4ac667a1f6eafcb22d6a3ec20))
+
+### Documentation
+
+- **oold-graph-tool**: Add the docs media
+  ([`dccb468`](https://github.com/opensemanticworld/panelini/commit/dccb468e2793a6789efa646f02b5d85e52127c32))
+
+### Features
+
+- **oold-graph-tool**: Act on multi-selections, reveal edited values, keep sub-objects in sync, tune
+  default physics, and add a physics playground example
+  ([`1c989a0`](https://github.com/opensemanticworld/panelini/commit/1c989a05e3e79a23912f705c02612e951666fbce))
+
+- **oold-graph-tool**: Act on multi-selections, reveal edited values, keep sub-objects in sync, tune
+  default physics, and add a physics playground example
+  ([`d851c60`](https://github.com/opensemanticworld/panelini/commit/d851c609ecc468d580363673a14e924dd59d0a7c))
+
+- **oold-graph-tool**: Add OO-LD graph tool and compact json-editor
+  ([`c4a2665`](https://github.com/opensemanticworld/panelini/commit/c4a266521fbb1f039afc7e192e7119062757cdb3))
+
+### Refactoring
+
+- **oold-graph-tool**: Address PR #75 review by splitting the tool into modules, bundling the OO-LD
+  meta-schemas, renaming dense to compact and adding the OO-LD example docs
+  ([`bfa188a`](https://github.com/opensemanticworld/panelini/commit/bfa188ad7d60db9892949b56e41a57fe61be7341))
+
+### Testing
+
+- **oold-graph-tool**: Shorten the subclass docs clip
+  ([`2696f50`](https://github.com/opensemanticworld/panelini/commit/2696f502c4b2bf21757184c3da0c46c7268c3b92))
+
+
 ## v1.4.1 (2026-12-15)
 
 ### Bug Fixes
